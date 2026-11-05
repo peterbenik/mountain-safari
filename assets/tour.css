@@ -60,6 +60,29 @@
 .price-card__price { font-family: 'Sora', sans-serif; font-weight: 700; color: var(--royal); white-space: nowrap; }
 .price-card__unit { color: var(--muted); font-size: 0.82rem; font-weight: 500; margin-left: 0.4rem; }
 
+/* Rows are <button>s that open the booking modal (tour.js priceRows). Label
+   and amount share one line when they fit; otherwise the amount wraps to its
+   own line, still right-aligned (long units like Monte Rosa's
+   "€/os. (spolu 1900 €)" on a 375px phone, or Mont Blanc's long labels). */
+button.price-card { width: 100%; text-align: left; cursor: pointer; }
+.price-card__body {
+  flex: 1; min-width: 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem;
+}
+.price-card__amount { margin-left: auto; white-space: nowrap; }
+.price-card__go {
+  align-self: center; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; margin-left: -0.25rem; border-radius: 999px;
+  background: rgba(30,64,196,0.08); color: var(--royal);
+  transition: transform 260ms var(--ease-spring);
+}
+.price-card__go svg { width: 1rem; height: 1rem; fill: currentColor; }
+.price-card:hover .price-card__go { transform: translateX(3px); }
+/* The global button:focus-visible rule sets border-radius: 4px; keep the card shape. */
+.price-card:focus-visible { border-radius: 14px; }
+.price-card:active { transform: translateY(0) scale(0.99); transition-duration: 90ms; }
+
 /* ===== ROUTES TABLE ===== */
 .routes-table { width: 100%; border-collapse: collapse; }
 .routes-table th, .routes-table td { text-align: left; padding: 0.85rem 0.5rem; border-bottom: 1px solid var(--hairline); }
@@ -104,7 +127,24 @@
 .policy-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
 
 /* ===== STICKY BOOKING SIDEBAR ===== */
-.tour-sidebar { position: sticky; top: 6rem; }
+/* The <aside> stretches to the full grid row (self-stretch in tour.js) so the
+   card has room to travel. It rides vertically centred in the space below the
+   5rem header: 5rem + (100vh - 5rem - h) / 2 = 2.5rem + (100vh - h) / 2. When
+   the window is too short to centre it with 1.5rem to spare, the second term
+   wins and it pins by its bottom edge 1.5rem above the fold (top can go
+   negative), keeping "Rezervovať výstup" in view. */
+.tour-sidebar {
+  position: sticky;
+  top: min(calc(2.5rem + (100vh - var(--sidebar-h, 0px)) / 2), calc(100vh - var(--sidebar-h, 0px) - 1.5rem));
+}
+
+/* The pinned card shares the right edge with the desktop WhatsApp FAB
+   (right: 2.5rem, 3.5rem wide). Below ~1440px the 80rem container reaches into
+   that column, so widen the right padding until the card clears the FAB by
+   1rem. The main column has the slack: its prose is capped at max-w-2xl. */
+@media (min-width: 1024px) {
+  .tour-detail-grid { padding-right: max(2.5rem, calc(7rem - max(0px, (100vw - 80rem) / 2))); }
+}
 .tour-booking-card {
   background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card);
   padding: 1.5rem; box-shadow: var(--shadow-card);

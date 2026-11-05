@@ -258,10 +258,12 @@
     peopleSelect.selectedIndex = 0;
     setSubmitLoading(false);
   }
-  function openBookingModal(tourId) {
+  function openBookingModal(tourId, people) {
     resetBookingForm();
     if (tourId) tourSelect.value = tourId;
     populatePeopleSelect(tourSelect.value);
+    // Price rows pass their party size; never pick more than the group cap.
+    if (people >= 1 && people <= maxGroupFor(tourSelect.value)) peopleSelect.value = String(people);
     openOverlay({ backdrop: modalBackdrop, panel: modalPanel, initialFocus: document.getElementById('field-name') });
   }
   document.getElementById('modal-close').addEventListener('click', closeTopOverlay);
@@ -272,7 +274,7 @@
     // The header and hero CTAs are static template markup with no tour id, but
     // on a tour page there is only one tour it could mean — fall back to it
     // rather than opening the modal with an empty picker.
-    openBookingModal(trigger.getAttribute('data-tour-id') || window.MS_TOUR_ID);
+    openBookingModal(trigger.getAttribute('data-tour-id') || window.MS_TOUR_ID, Number(trigger.getAttribute('data-people')));
   });
   function buildPayload(data) {
     const tourName = data.tour === 'other'
@@ -392,12 +394,28 @@
   const td = content.tourDetail;
   const defaults = content.tourDefaults;
 
+  // "2 osoby", "Dvojdňový výstup, 2 osoby" -> 2. Per-day rows (Mont Blanc
+  // acclimatisation) carry no count and open the form with people unpicked.
+  function peopleFromLabel(label) {
+    const m = /(\d+)\s*os[oóô]b/i.exec(label || '');
+    return m ? Number(m[1]) : null;
+  }
+
+  // Each row is a booking button: it opens the modal with this tour and the
+  // row's party size already selected.
   function priceRows(list) {
-    return `<div class="price-grid">${list.map((p) => `
-      <div class="price-card">
-        <span class="price-card__label">${escapeHtml(p.label)}</span>
-        <span><span class="price-card__price">${escapeHtml(String(p.price))} ${escapeHtml(p.unit && p.unit.includes('€') ? '' : (tour.currency || '€'))}</span><span class="price-card__unit">${escapeHtml(p.unit || '')}</span></span>
-      </div>`).join('')}</div>`;
+    return `<div class="price-grid">${list.map((p) => {
+      const people = peopleFromLabel(p.label);
+      return `
+      <button type="button" class="price-card" data-open-modal data-tour-id="${tour.id}"${people ? ` data-people="${people}"` : ''}>
+        <span class="price-card__body">
+          <span class="price-card__label">${escapeHtml(p.label)}</span>
+          <span class="price-card__amount"><span class="price-card__price">${escapeHtml(String(p.price))} ${escapeHtml(p.unit && p.unit.includes('€') ? '' : (tour.currency || '€'))}</span><span class="price-card__unit">${escapeHtml(p.unit || '')}</span></span>
+        </span>
+        <span class="price-card__go" aria-hidden="true"><svg><use href="#icon-arrow-right"/></svg></span>
+        <span class="sr-only">${escapeHtml(td.bookCtaLabel)}</span>
+      </button>`;
+    }).join('')}</div>`;
   }
 
   function section(id, eyebrow, heading, inner) {
@@ -640,9 +658,9 @@
     root.innerHTML = `
       ${renderHero()}
       <div class="bg-surface" style="padding-block:clamp(3rem,6vw,5rem);">
-        <div class="max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-[1fr_360px] gap-10 lg:gap-16 items-start">
+        <div class="tour-detail-grid max-w-7xl mx-auto px-6 lg:px-10 grid lg:grid-cols-[1fr_360px] gap-10 lg:gap-16 items-start">
           <main>${renderMainColumn()}</main>
-          <aside class="hidden lg:block"><div class="tour-sidebar">${renderSidebar()}</div></aside>
+          <aside class="hidden lg:block self-stretch"><div class="tour-sidebar">${renderSidebar()}</div></aside>
         </div>
       </div>
       ${renderRelated()}`;
@@ -676,6 +694,13 @@
     root.querySelectorAll('[data-gallery-index]').forEach((btn) => {
       btn.addEventListener('click', () => openLightbox(Number(btn.getAttribute('data-gallery-index'))));
     });
+
+    // Desktop booking card follows the scroll; tour.css needs its height to
+    // keep a card taller than the window pinned by its bottom edge instead.
+    const sidebar = root.querySelector('.tour-sidebar');
+    if (sidebar) new ResizeObserver(() => {
+      sidebar.style.setProperty('--sidebar-h', `${sidebar.offsetHeight}px`);
+    }).observe(sidebar);
 
     // Reveal mobile CTA after scrolling past the hero; has-mobile-cta lifts
     // the WhatsApp FAB above the bar (see tour.css)
