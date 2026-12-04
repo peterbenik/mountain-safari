@@ -65,7 +65,9 @@ Everything below lives in `content.js` unless noted otherwise.
 - [ ] All bracketed `[...]` copy strings (paragraphs, tour descriptions, FAQ answers, testimonial quotes, footer tagline, etc.)
 - [ ] `hero.bgImage`, `about.photo`, `finalCta.cutoutImage` and all `tours[].image` — currently `placehold.co` placeholders; swap for real photography (see dimensions encoded in each placeholder URL)
 - [x] `testimonialsSection.items[].wistiaId` — real Wistia video testimonials wired up (Andrea, Marek, Miška); still pending real `quote` text to replace the bracketed placeholders
-- [ ] `gallerySection.images` — 6 real gallery photos
+- [ ] `gallerySection.images` — 6 real gallery photos; slots 7–15 are `placehold.co` placeholders waiting for guide-with-client photos (localhost only — see below)
+- [x] **Google reviews** — `reviews.js` (repo root, shared SK/PL) holds 9 real reviews (4 with the reviewer's own trip photos, 3 with their profile photo; files in `brand_assets/reviews/`) transcribed word for word from the Google Maps listing (no dates — Maps only shows "a month ago"), rating 5,0 / 81 and the Maps `profileUrl`. Never edit a reviewer's wording.
+- [ ] **Per-tour photos** — add `gallery: [{ src, alt }, …]` to each tour (8–15 guide-with-client photos per peak). Without it a tour falls back to `tourDefaults.gallery` (placeholders, localhost only), so no photo mosaic shows live.
 - [ ] `finalCta.partnerLogos` — real partner/trust logos
 - [ ] `footer.guides[].phone` / `.phoneDisplay` — Anton Sedlák's and Štefan Krasňan's real phone numbers
 - [ ] `footer.email` — real contact email

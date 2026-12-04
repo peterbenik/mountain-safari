@@ -9,6 +9,7 @@ module.exports = {
     './ochrana-osobnych-udajov.html',
     './main.js',
     './assets/tour.js',
+    './assets/trust.js',
     './content.js',
     './content.pl.js',
     './tury/*.html',

@@ -129,6 +129,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/assets/tailwind.css" />
 <link rel="stylesheet" href="../assets/theme.css" />
 <link rel="stylesheet" href="../assets/tour.css" />
+<!-- Shared with the homepage: Google reviews / rating / photo mosaic.
+     Absolute paths — identical in the /pl/ copies. -->
+<link rel="stylesheet" href="/assets/trust.css" />
 </head>
 <body class="bg-surface text-ink antialiased">
 <!-- Google Tag Manager (noscript) -->
@@ -290,6 +293,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- ============ LIGHTBOX ============ -->
 <div id="lightbox" class="fixed inset-0 z-[80] flex items-center justify-center p-4" hidden>
   <div class="lightbox-panel relative max-w-4xl w-full">
+    <span id="lightbox-counter" class="lightbox-counter" aria-live="polite"></span>
     <button type="button" id="lightbox-close" class="absolute -top-12 right-0 text-cream/80 hover:text-cream p-2" aria-label="Zavrieť galériu">
       <svg class="w-6 h-6" style="fill:currentColor" aria-hidden="true"><use href="#icon-close"/></svg>
     </button>
@@ -315,6 +319,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script>window.MS_TOUR_ID = 'ladovy';</script>
 <script src="../content.js"></script>
+<script src="/reviews.js"></script>
+<script src="/assets/trust.js"></script>
 <script src="../assets/tour.js"></script>
 </body>
 </html>

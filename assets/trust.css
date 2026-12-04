@@ -1,0 +1,276 @@
+/* ==========================================================================
+   TRUST LAYER — Google rating chip, review cards / strip, "4,9" headline, video row,
+   photo mosaic, lightbox counter. Markup comes from assets/trust.js; loaded by
+   index.html AND the tour pages, so it relies only on the :root tokens that
+   both index.html's inline <style> and assets/theme.css define.
+   Motion: transform/opacity only, spring easing, reduced-motion respected.
+   ========================================================================== */
+
+:root {
+  /* Rating amber — a semantic "star rating" colour, deliberately distinct from
+     the royal-blue DIFFICULTY stars used on tour cards and pills. */
+  --rating: #F2A900;
+  --review-card-bg: var(--cream);
+}
+
+/* ===== STARS (partial fill for averages like 4,9) ===== */
+.rstars { position: relative; display: inline-flex; flex: none; line-height: 0; vertical-align: middle; --star: 1rem; }
+.rstars svg { width: var(--star); height: var(--star); flex: none; fill: currentColor; }
+.rstars__base, .rstars__fill { display: inline-flex; gap: calc(var(--star) * 0.14); }
+.rstars__base { color: rgba(20, 27, 46, 0.14); }
+.rstars__fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: var(--rating); }
+.rstars--on-dark .rstars__base { color: rgba(245, 240, 230, 0.28); }
+.rstars--card { --star: 1.15rem; }
+.rstars--lg { --star: 1.35rem; }
+
+/* ===== HERO RATING CHIP ===== */
+.rating-chip {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  padding: 0.5rem 1rem 0.5rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 27, 46, 0.42);
+  border: 1px solid rgba(245, 240, 230, 0.22);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 12px 32px -14px rgba(10, 14, 24, 0.7), inset 0 1px 0 rgba(245, 240, 230, 0.08);
+  color: var(--cream); font-size: 0.88rem; line-height: 1.2; text-decoration: none;
+  transition: transform 220ms var(--ease-spring), background-color 200ms var(--ease-smooth), border-color 200ms var(--ease-smooth);
+}
+.rating-chip__score { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.95rem; }
+.rating-chip__dot { opacity: 0.5; }
+.rating-chip__count { opacity: 0.88; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(245, 240, 230, 0.35); }
+.rating-chip:hover { transform: translateY(-2px); background: rgba(20, 27, 46, 0.58); border-color: rgba(245, 240, 230, 0.42); }
+.rating-chip:hover .rating-chip__count { text-decoration-color: rgba(245, 240, 230, 0.8); }
+.rating-chip:active { transform: translateY(0) scale(0.98); }
+.rating-chip:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; border-radius: var(--radius-pill); }
+
+/* Stars on the dark hero: a warm halo behind them + a soft glow on the fill so
+   they read at a glance — kept low so it stays a glint, not a neon sign. */
+.rating-chip .rstars { --star: 1.08rem; isolation: isolate; }
+.rating-chip .rstars::before {
+  content: ''; position: absolute; inset: -70% -12%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 184, 28, 0.34), rgba(255, 184, 28, 0.1) 62%, rgba(255, 184, 28, 0));
+}
+.rating-chip .rstars__fill {
+  color: #FFBA21;
+  filter: drop-shadow(0 0 2px rgba(255, 200, 70, 0.8)) drop-shadow(0 0 7px rgba(255, 170, 0, 0.42));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rating-chip .rstars__fill svg { animation: star-glint 560ms var(--ease-spring) both; animation-delay: calc(380ms + var(--n, 0) * 70ms); }
+  .rating-chip .rstars__fill svg:nth-child(2) { --n: 1; }
+  .rating-chip .rstars__fill svg:nth-child(3) { --n: 2; }
+  .rating-chip .rstars__fill svg:nth-child(4) { --n: 3; }
+  .rating-chip .rstars__fill svg:nth-child(5) { --n: 4; }
+}
+@keyframes star-glint { from { opacity: 0; transform: scale(0.45) rotate(-18deg); } to { opacity: 1; transform: none; } }
+
+/* Host slots — collapse to nothing when trust.js has nothing to render. */
+.hero-rating-slot:not(:empty) { margin-top: 1.5rem; display: flex; justify-content: center; }
+.testimonials-rating:not(:empty) { margin-top: 1.75rem; }
+.tour-hero__rating:not(:empty) { margin-top: 1.1rem; }
+
+/* ===== REVIEW CARD ===== */
+.review-card {
+  position: relative; display: flex; flex-direction: column; gap: 0.8rem;
+  background: var(--review-card-bg);
+  border: 1px solid rgba(20, 27, 46, 0.05);
+  border-radius: var(--radius-card);
+  padding: 1.4rem 1.4rem 1.2rem;
+  box-shadow: 0 1px 0 rgba(20, 27, 46, 0.03), 0 14px 32px -22px rgba(30, 64, 196, 0.35), 0 4px 10px -6px rgba(20, 27, 46, 0.08);
+}
+.review-card:focus { outline: none; }
+.review-card:focus-visible { outline: 2px solid var(--royal); outline-offset: 3px; }
+.review-card__quote { position: absolute; top: 1rem; right: 1.1rem; width: 2.75rem; height: 2.75rem; fill: var(--rating); opacity: 0.26; pointer-events: none; }
+.review-card__text {
+  color: var(--ink); font-size: 0.98rem; line-height: 1.6; white-space: pre-line;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden;
+}
+.review-card.is-expanded .review-card__text { display: block; -webkit-line-clamp: unset; line-clamp: none; }
+.review-card__more {
+  align-self: flex-start; margin-top: -0.35rem;
+  background: none; border: 0; padding: 0.1rem 0; cursor: pointer;
+  font-size: 0.85rem; font-weight: 600; color: var(--royal);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(30, 64, 196, 0.3);
+  transition: color 200ms var(--ease-smooth), text-decoration-color 200ms var(--ease-smooth), transform 200ms var(--ease-spring);
+}
+.review-card__more:hover { color: var(--royal-dark); text-decoration-color: currentColor; }
+.review-card__more:active { transform: scale(0.97); }
+/* Reviewer's own trip photos (thumbnails → lightbox). */
+.review-card__photos { display: flex; gap: 0.45rem; }
+.review-card__photo {
+  position: relative; flex: none; width: 3.5rem; height: 3.5rem; padding: 0; border: 0;
+  border-radius: 10px; overflow: hidden; isolation: isolate; cursor: zoom-in;
+  background: var(--navy-800);
+  box-shadow: 0 0 0 1px rgba(20, 27, 46, 0.06), 0 6px 14px -8px rgba(20, 27, 46, 0.45);
+  transition: transform 240ms var(--ease-spring);
+}
+.review-card__photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 420ms var(--ease-smooth); }
+.review-card__photo:hover { transform: translateY(-2px); }
+.review-card__photo:hover img { transform: scale(1.08); }
+.review-card__photo:active { transform: scale(0.96); }
+.review-card__photo:focus-visible { outline: 2px solid var(--royal); outline-offset: 2px; border-radius: 10px; }
+.review-card__photo-more {
+  position: absolute; inset: 0; z-index: 1; display: grid; place-items: center;
+  background: rgba(20, 27, 46, 0.58); color: var(--cream);
+  font-family: 'Sora', sans-serif; font-weight: 600; font-size: 0.9rem;
+}
+.review-card__foot { margin-top: auto; display: flex; align-items: center; gap: 0.75rem; padding-top: 0.3rem; }
+.review-card__avatar {
+  width: 2.5rem; height: 2.5rem; flex: none; border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--navy-900); color: var(--cream);
+  font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.95rem;
+}
+.review-card__avatar--photo { object-fit: cover; box-shadow: 0 0 0 2px var(--review-card-bg), 0 0 0 3px rgba(20, 27, 46, 0.08); }
+.review-card__who { display: flex; flex-direction: column; min-width: 0; }
+.review-card__name { font-family: 'Sora', sans-serif; font-weight: 600; font-size: 0.92rem; line-height: 1.25; color: var(--navy-900); }
+.review-card__source { font-size: 0.76rem; color: var(--muted); line-height: 1.35; margin-top: 0.1rem; }
+.review-card__source time { white-space: nowrap; }
+
+/* ===== "POSLEDNÉ RECENZIE" STRIP ===== */
+.review-strip-section { position: relative; background: var(--surface); padding-block: clamp(2.75rem, 5vw, 4rem); }
+.rs-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.rs-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: clamp(1.3rem, 2.2vw, 1.65rem); line-height: 1.2; letter-spacing: -0.03em; color: var(--navy-900); }
+.rs-tools { display: flex; align-items: center; gap: 1rem; flex: none; }
+.rs-all {
+  color: var(--ink); font-size: 0.92rem; white-space: nowrap;
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(26, 26, 26, 0.3);
+  transition: color 200ms var(--ease-smooth), text-decoration-color 200ms var(--ease-smooth);
+}
+.rs-all:hover { color: var(--royal); text-decoration-color: var(--royal); }
+.rs-all:active { color: var(--royal-dark); }
+.rs-nav { display: none; gap: 0.5rem; }
+@media (min-width: 1024px) { .rs-nav { display: flex; } }
+.rs-arrow {
+  width: 2.5rem; height: 2.5rem; border-radius: 999px;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--hairline); color: var(--ink);
+  transition: transform 220ms var(--ease-spring), border-color 200ms var(--ease-smooth), color 200ms var(--ease-smooth), opacity 200ms var(--ease-smooth);
+}
+.rs-arrow svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+.rs-arrow:hover { border-color: var(--royal); color: var(--royal); transform: translateY(-1px); }
+.rs-arrow:active { transform: scale(0.94); }
+.rs-arrow:focus-visible { border-radius: 999px; }
+.rs-arrow:disabled { opacity: 0.35; cursor: default; transform: none; border-color: var(--hairline); color: var(--ink); }
+
+/* The track bleeds to the screen edge on phones (cancelling the container's
+   1.5rem gutter) so the next card visibly peeks in — the swipe affordance. */
+.rs-track {
+  display: flex; gap: 1rem;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin-inline: -1.5rem; padding: 0.5rem 1.5rem 1.5rem; scroll-padding-inline: 1.5rem;
+}
+.rs-track::-webkit-scrollbar { display: none; }
+.rs-note { margin-top: -0.6rem; font-size: 0.78rem; line-height: 1.5; color: var(--muted); max-width: 52rem; text-wrap: pretty; }
+.rs-track:focus-visible { outline: 2px solid var(--royal); outline-offset: 2px; border-radius: 12px; }
+.rs-track > .review-card { flex: 0 0 min(84%, 21rem); scroll-snap-align: start; }
+@media (min-width: 1024px) {
+  .rs-track {
+    margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 4.5rem), transparent);
+            mask-image: linear-gradient(90deg, #000 calc(100% - 4.5rem), transparent);
+  }
+  .rs-track[data-at-end] { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* ===== "4,9" RATING HEADLINE — beside the homepage videos, above the tour-page videos ===== */
+.rating-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.1rem; }
+.rating-hero__score {
+  font-family: 'Sora', sans-serif; font-weight: 800; font-size: clamp(4.25rem, 8vw, 5.75rem);
+  line-height: 0.8; letter-spacing: -0.055em; color: var(--navy-900);
+  padding-right: 0.05em; /* tight tracking would clip the last glyph's overhang */
+}
+.rating-hero__meta { display: flex; flex-direction: column; gap: 0.45rem; }
+.rstars--hero { --star: 1.45rem; }
+.rstars--hero .rstars__fill { filter: drop-shadow(0 0 5px rgba(242, 169, 0, 0.3)); }
+.rating-hero__count { color: var(--muted); font-size: 0.95rem; line-height: 1.25; }
+.rating-hero__link { align-self: flex-start; font-size: 0.9rem; font-weight: 600; color: var(--royal); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(30, 64, 196, 0.3); transition: color 200ms var(--ease-smooth), text-decoration-color 200ms var(--ease-smooth); }
+.rating-hero__link:hover { color: var(--royal-dark); text-decoration-color: currentColor; }
+.rating-hero__link:active { color: var(--royal-dark); }
+.rating-hero--compact .rating-hero__score { font-size: clamp(3.25rem, 6vw, 4rem); }
+.rating-hero--compact .rstars--hero { --star: 1.25rem; }
+
+/* ===== VIDEO TESTIMONIALS — tour-page row (3-up, swipeable on phones) ===== */
+.video-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 639.98px) {
+  .video-row {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: -1.5rem; padding: 0.25rem 1.5rem 1.25rem; scroll-padding-inline: 1.5rem;
+  }
+  .video-row::-webkit-scrollbar { display: none; }
+  .video-row > * { flex: 0 0 62%; scroll-snap-align: start; }
+}
+
+/* ===== PHOTO MOSAIC — 1 lead + 4 thumbs, last one "Všetky (N)" =====
+   Phones: lead full-width, a row of 4 square thumbs below (competitor pattern).
+   ≥640px: lead on the left spanning two rows, 2×2 thumbs on the right. */
+.photo-mosaic { display: grid; gap: 0.5rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.photo-mosaic__tile {
+  position: relative; overflow: hidden; isolation: isolate;
+  aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: 10px;
+  background: var(--navy-800); cursor: zoom-in;
+}
+.photo-mosaic__tile--lead { grid-column: 1 / -1; aspect-ratio: 16 / 9; border-radius: 14px; }
+.photo-mosaic__tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 460ms var(--ease-smooth); }
+.photo-mosaic__tile::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  mix-blend-mode: multiply;
+  background: linear-gradient(to top, rgba(20, 27, 46, 0.32), rgba(20, 27, 46, 0) 50%);
+}
+.photo-mosaic__tile:hover img { transform: scale(1.05); }
+.photo-mosaic__tile:active img { transform: scale(1.02); }
+.photo-mosaic__tile:focus-visible { outline: 2px solid var(--royal); outline-offset: 3px; border-radius: 12px; }
+.photo-mosaic__more {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem;
+  background: rgba(20, 27, 46, 0.58); color: var(--cream);
+  font-family: 'Sora', sans-serif; font-weight: 600; font-size: 0.88rem; line-height: 1.2; text-align: center;
+  transition: background-color 220ms var(--ease-smooth);
+}
+.photo-mosaic__more svg { width: 1.35rem; height: 1.35rem; fill: currentColor; opacity: 0.9; }
+.photo-mosaic__more span { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(245, 240, 230, 0.45); }
+.photo-mosaic__tile:hover .photo-mosaic__more { background: rgba(20, 27, 46, 0.7); }
+@media (max-width: 639.98px) {
+  .photo-mosaic__more svg { display: none; }
+  .photo-mosaic__more { font-size: 0.8rem; }
+}
+@media (min-width: 640px) {
+  .photo-mosaic { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); aspect-ratio: 2.1 / 1; gap: 0.6rem; }
+  .photo-mosaic__tile { aspect-ratio: auto; }
+  .photo-mosaic__tile--lead { grid-column: 1; grid-row: 1 / span 2; aspect-ratio: auto; }
+  .photo-mosaic__more { font-size: 0.95rem; }
+}
+/* Fewer than 5 photos: a plain even row instead of the 2×2 block. */
+.photo-mosaic--few { grid-template-columns: repeat(var(--tiles, 2), minmax(0, 1fr)); }
+.photo-mosaic--few .photo-mosaic__tile--lead { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .photo-mosaic--few { grid-template-columns: repeat(var(--tiles, 2), minmax(0, 1fr)); grid-template-rows: none; aspect-ratio: auto; }
+  .photo-mosaic--few .photo-mosaic__tile, .photo-mosaic--few .photo-mosaic__tile--lead { grid-column: auto; grid-row: auto; aspect-ratio: 4 / 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-mosaic__tile img { transition: none; }
+}
+
+/* Homepage gallery: the last visible tile carries the "Všetky fotky (N)" overlay. */
+.gallery-item { position: relative; }
+
+/* ===== LIGHTBOX COUNTER (both lightboxes) ===== */
+.lightbox-counter {
+  position: absolute; top: -2.6rem; left: 0.25rem;
+  color: rgba(245, 240, 230, 0.8); font-family: 'Sora', sans-serif; font-weight: 600; font-size: 0.85rem;
+  font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+}
+#lightbox-image { touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+/* The panel hugs the photo (arrows, close and counter sit on its edges) and the
+   photo is shown at its own size up to the screen: tall photos no longer spill
+   past the viewport, and small review photos (Google's 250px saves) are not
+   blown up into mush — only nudged to a readable minimum. */
+#lightbox .lightbox-panel { width: auto; }
+#lightbox-image {
+  width: auto; height: auto;
+  min-width: min(22rem, calc(100vw - 2rem));
+  max-width: min(56rem, calc(100vw - 2rem));
+  max-height: 80vh; max-height: 80svh;
+}
+/* A single review photo: no arrows, no "1 / 1". */
+#lightbox.is-single #lightbox-prev, #lightbox.is-single #lightbox-next, #lightbox.is-single .lightbox-counter { display: none; }

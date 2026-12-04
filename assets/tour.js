@@ -150,11 +150,11 @@
     return Array.from(container.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
       .filter((el) => !el.disabled && el.offsetParent !== null);
   }
-  function openOverlay({ backdrop, panel, initialFocus }) {
+  function openOverlay({ backdrop, panel, initialFocus, onClose }) {
     const lastFocused = document.activeElement;
     backdrop.hidden = false;
     document.body.style.overflow = 'hidden';
-    overlayStack.push({ backdrop, panel, lastFocused });
+    overlayStack.push({ backdrop, panel, onClose, lastFocused });
     const toFocus = initialFocus || getFocusable(panel)[0];
     if (toFocus) toFocus.focus();
   }
@@ -163,6 +163,7 @@
     if (!top) return;
     top.backdrop.hidden = true;
     if (overlayStack.length === 0) document.body.style.overflow = '';
+    if (top.onClose) top.onClose();
     if (top.lastFocused) top.lastFocused.focus();
   }
   document.addEventListener('keydown', (e) => {
@@ -325,25 +326,51 @@
   /* ===== LIGHTBOX (per-tour gallery) ===== */
   const lightbox = document.getElementById('lightbox');
   const lightboxImage = document.getElementById('lightbox-image');
+  const lightboxCounter = document.getElementById('lightbox-counter');
+  // Filled in renderTourDetail from tour.gallery (or tourDefaults.gallery),
+  // minus placeholder slots outside localhost — same list the mosaic indexes.
   let galleryImages = [];
   let lightboxIndex = 0;
+  let lightboxImages = []; // the set on show: the gallery, or one review's photos
   function updateLightboxImage() {
-    const img = galleryImages[lightboxIndex];
+    const img = lightboxImages[lightboxIndex];
+    if (!img) return;
     lightboxImage.src = imgUrl(img.src);
     lightboxImage.alt = img.alt || '';
+    if (lightboxCounter) lightboxCounter.textContent = `${lightboxIndex + 1} / ${lightboxImages.length}`;
+    [lightboxIndex - 1, lightboxIndex + 1].forEach((i) => {
+      const nb = lightboxImages[(i + lightboxImages.length) % lightboxImages.length];
+      if (nb) { const pre = new Image(); pre.src = imgUrl(nb.src); }
+    });
   }
-  function openLightbox(index) {
+  // `images` defaults to the page gallery; review photos pass their own list.
+  function openLightbox(index, images) {
+    lightboxImages = images || galleryImages;
     lightboxIndex = index;
+    lightbox.classList.toggle('is-single', lightboxImages.length < 2);
     updateLightboxImage();
     openOverlay({ backdrop: lightbox, panel: lightbox.querySelector('.lightbox-panel'), initialFocus: document.getElementById('lightbox-close') });
   }
-  function lightboxPrev() { lightboxIndex = (lightboxIndex - 1 + galleryImages.length) % galleryImages.length; updateLightboxImage(); }
-  function lightboxNext() { lightboxIndex = (lightboxIndex + 1) % galleryImages.length; updateLightboxImage(); }
+  function lightboxPrev() { lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length; updateLightboxImage(); }
+  function lightboxNext() { lightboxIndex = (lightboxIndex + 1) % lightboxImages.length; updateLightboxImage(); }
+
+  // Review photos (assets/trust.js) open their own set in this same viewer.
+  window.MSLightbox = { open: (images, index) => openLightbox(index || 0, images) };
   document.getElementById('lightbox-close').addEventListener('click', closeTopOverlay);
   document.getElementById('lightbox-prev').addEventListener('click', lightboxPrev);
   document.getElementById('lightbox-next').addEventListener('click', lightboxNext);
   lightbox.addEventListener('click', (e) => { if (e.target === e.currentTarget) closeTopOverlay(); });
   lightbox.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') lightboxPrev(); if (e.key === 'ArrowRight') lightboxNext(); });
+  // Swipe on phones: a mostly-horizontal drag of 40px+ flips the photo.
+  let swipeX = null, swipeY = null;
+  lightboxImage.addEventListener('touchstart', (e) => { swipeX = e.touches[0].clientX; swipeY = e.touches[0].clientY; }, { passive: true });
+  lightboxImage.addEventListener('touchend', (e) => {
+    if (swipeX == null) return;
+    const dx = e.changedTouches[0].clientX - swipeX;
+    const dy = e.changedTouches[0].clientY - swipeY;
+    swipeX = swipeY = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? lightboxNext : lightboxPrev)();
+  }, { passive: true });
 
   /* ===== FOOTER ===== */
   function renderFooter() {
@@ -429,18 +456,46 @@
       </section>`;
   }
 
+  // Photo mosaic right under the hero, above the numbered sections. Renders
+  // nothing when there are no publishable photos (placeholders: localhost only).
+  function renderTrustTop() {
+    const mosaic = window.MSTrust.photoMosaic(galleryImages);
+    return mosaic ? `<div class="tour-trust-top"><div class="reveal">${mosaic}</div></div>` : '';
+  }
+
+  // Section 01 — proof straight after the photos: the "4,9" Google rating as
+  // the strip's headline (with the strip's arrows / "all reviews" link beside
+  // it), the written reviews (this peak's first), then the three video
+  // testimonials (same as the homepage).
+  function reviewsSectionInner() {
+    const T = window.MSTrust;
+    const videos = (content.testimonialsSection.items || []);
+    // As the strip's headline the score drops its own Google link — the
+    // strip's "Všetky recenzie (80)" sits right beside it.
+    const rating = T.ratingSummary({ compact: true, link: false });
+    const strip = T.reviewStrip({ items: T.forTour(tour.id), lead: rating });
+    if (!videos.length && !strip) return '';
+    return `
+      ${strip ? `<div class="tour-reviews-strip">${strip}</div>` : ''}
+      ${videos.length ? `
+        <h3 class="rs-title tour-videos-title">${escapeHtml(td.videosHeading)}</h3>
+        <div class="video-row" id="tour-videos">${videos.map(T.videoCard).join('')}</div>` : ''}`;
+  }
+
   function renderMainColumn() {
     const parts = [];
     let n = 0;
     const num = () => String(++n).padStart(2, '0');
 
-    // Overview
-    const longDesc = tour.longDescription || defaults.longDescription;
-    parts.push(section('prehlad', `${num()} / ${td.overviewHeading}`, td.overviewHeading, `
-      <div class="tour-prose max-w-2xl">
-        <p style="color:var(--ink);font-size:1.05rem;line-height:1.7;">${escapeHtml(tour.description)}</p>
-        ${longDesc.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
-      </div>`));
+    // Order (client, Dec 2026): photos → reviews + videos → pricing → about
+    // the peak → routes, inclusions, requirements, logistics, terms, FAQ.
+    parts.push(renderTrustTop());
+
+    // Reviews: "4,9" + written Google reviews + video testimonials
+    {
+      const inner = reviewsSectionInner();
+      if (inner) parts.push(section('recenzie', `${num()} / ${td.reviewsHeading}`, td.reviewsHeading, inner));
+    }
 
     // Pricing (with optional summer/winter toggle)
     if (Array.isArray(tour.pricingDetail) && tour.pricingDetail.length) {
@@ -456,6 +511,14 @@
         ${tour.pricingNote ? `<p class="text-muted text-sm mt-4">${escapeHtml(tour.pricingNote)}</p>` : ''}`;
       parts.push(section('cennik', `${num()} / ${td.pricingHeading}`, td.pricingHeading, `<div class="max-w-2xl">${toggle}${panels}</div>`));
     }
+
+    // Overview — "about the peak"
+    const longDesc = tour.longDescription || defaults.longDescription;
+    parts.push(section('prehlad', `${num()} / ${td.overviewHeading}`, td.overviewHeading, `
+      <div class="tour-prose max-w-2xl">
+        <p style="color:var(--ink);font-size:1.05rem;line-height:1.7;">${escapeHtml(tour.description)}</p>
+        ${longDesc.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}
+      </div>`));
 
     // Routes
     if (Array.isArray(tour.routes) && tour.routes.length) {
@@ -616,7 +679,7 @@
       <section class="bg-surface" style="padding-block:var(--space-section);">
         <div class="max-w-7xl mx-auto px-6 lg:px-10">
           <h2 class="font-display font-bold text-2xl sm:text-3xl heading-tight text-center max-w-2xl mx-auto mb-12 reveal">${escapeHtml(td.relatedHeading)}</h2>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal">${pool.map(relatedCard).join('')}</div>
+          <div class="related-track grid sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal">${pool.map(relatedCard).join('')}</div>
         </div>
       </section>`;
   }
@@ -635,14 +698,38 @@
             <span class="text-cream">${escapeHtml(tour.name)}</span>
           </nav>
           <h1 class="hero-copy-shadow font-display font-extrabold text-cream text-4xl sm:text-5xl lg:text-6xl leading-[0.98] heading-tight max-w-3xl reveal">${escapeHtml(tour.name)}</h1>
-          <div class="flex flex-wrap items-center gap-3 mt-6 text-cream reveal">
+          <div class="tour-hero__rating reveal">${window.MSTrust.ratingChip({ href: '#recenzie' })}</div>
+          <div class="tour-hero__meta flex flex-wrap items-center gap-3 mt-6 text-cream reveal">
             <span class="tour-hero__meta-pill"><svg class="w-4 h-4" style="fill:currentColor" aria-hidden="true"><use href="#icon-pin"/></svg>${escapeHtml(tour.location)}</span>
             <span class="tour-hero__meta-pill"><svg class="w-4 h-4" style="fill:currentColor" aria-hidden="true"><use href="#icon-clock"/></svg>${escapeHtml(tour.duration)}</span>
             <span class="tour-hero__meta-pill">${escapeHtml(content.toursSection.difficultyLabel)} ${buildStars(tour.difficulty)}</span>
             <span class="tour-hero__meta-pill"><svg class="w-4 h-4" style="fill:currentColor" aria-hidden="true"><use href="#icon-shield"/></svg>${escapeHtml(guideRatioLabel(tour.guideRatio))}</span>
           </div>
+          ${renderHeroFacts()}
         </div>
       </header>`;
+  }
+
+  // Phones: the four pills wrap into three ragged rows, so the same facts sit
+  // in a labelled 2×2 glass grid instead (tour.css swaps them below 640px).
+  function renderHeroFacts() {
+    const { guideRatioPrefix, guideRatioUnit } = content.toursSection;
+    const n = parseInt(String(tour.guideRatio).split(':')[0], 10);
+    const group = `${guideRatioPrefix} ${n} ${n === 1 ? guideRatioUnit.one : (n <= 4 ? guideRatioUnit.few : guideRatioUnit.many)}`;
+    const facts = [
+      { icon: 'icon-pin', label: td.altitudeLabel, value: escapeHtml(tour.location) },
+      { icon: 'icon-clock', label: td.durationLabel, value: escapeHtml(tour.duration) },
+      { icon: 'icon-star', label: String(content.toursSection.difficultyLabel).replace(/:\s*$/, ''), value: buildStars(tour.difficulty) },
+      { icon: 'icon-shield', label: td.guideRatioLabel, value: escapeHtml(group) },
+    ];
+    return `
+          <dl class="tour-facts reveal">
+            ${facts.map((f) => `
+            <div class="tour-fact">
+              <svg class="tour-fact__icon" aria-hidden="true"><use href="#${f.icon}"/></svg>
+              <div class="min-w-0"><dt class="tour-fact__label">${escapeHtml(f.label)}</dt><dd class="tour-fact__value">${f.value}</dd></div>
+            </div>`).join('')}
+          </dl>`;
   }
 
   function renderMobileCta() {
@@ -655,6 +742,7 @@
 
   function renderTourDetail() {
     const root = document.getElementById('tour-detail-root');
+    galleryImages = window.MSTrust.visibleImages(tour.gallery || defaults.gallery);
     root.innerHTML = `
       ${renderHero()}
       <div class="bg-surface" style="padding-block:clamp(3rem,6vw,5rem);">
@@ -695,6 +783,10 @@
       btn.addEventListener('click', () => openLightbox(Number(btn.getAttribute('data-gallery-index'))));
     });
 
+    // Reviews: read-more / strip arrows; Wistia only when the videos near the viewport.
+    window.MSTrust.enhance(root);
+    window.MSTrust.initWistiaLazyLoad(document.getElementById('tour-videos'), content.testimonialsSection.items);
+
     // Desktop booking card follows the scroll; tour.css needs its height to
     // keep a card taller than the window pinned by its bottom edge instead.
     const sidebar = root.querySelector('.tour-sidebar');
@@ -722,6 +814,7 @@
   /* ===== INIT ===== */
   function init() {
     if (!tour) { console.error('[MS] Unknown tour id:', window.MS_TOUR_ID); return; }
+    window.MSTrust.init({ content, imgUrl });
     hydrateContent();
     renderNavLinks();
     renderLangSwitcher();

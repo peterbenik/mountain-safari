@@ -87,6 +87,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Playfair+Display:ital,wght@1,400&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
 
 <link rel="stylesheet" href="/assets/tailwind.css" />
+<!-- Shared with the tour pages: Google reviews / rating / photo mosaic.
+     Absolute paths, so the generated /pl/ copy needs no rewrite. -->
+<link rel="stylesheet" href="/assets/trust.css" />
 
 <style>
   /* ===== DESIGN TOKENS — provisional; confirm exact brand hex once guidelines are finalized ===== */
@@ -493,6 +496,22 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
+  /* ===== TESTIMONIALS LAYOUT — intro (heading + "4,9") | videos; CTA under the intro on desktop, under the videos on phones ===== */
+  .testimonials-layout { display: grid; grid-template-areas: "intro" "videos" "cta"; row-gap: 2.75rem; }
+  .testimonials-intro { grid-area: intro; }
+  .testimonials-videos { grid-area: videos; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; width: 100%; max-width: 380px; margin-inline: auto; }
+  .testimonials-cta { grid-area: cta; text-align: center; }
+  @media (min-width: 1024px) {
+    .testimonials-layout {
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      grid-template-rows: 1fr auto auto 1fr;
+      grid-template-areas: ". videos" "intro videos" "cta videos" ". videos";
+      column-gap: clamp(3rem, 5vw, 5rem); row-gap: 2.25rem;
+    }
+    .testimonials-videos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; max-width: none; margin-inline: 0; }
+    .testimonials-cta { text-align: left; }
+  }
+
   /* ===== GALLERY ===== */
   .gallery-item { overflow: hidden; border-radius: 14px; cursor: zoom-in; }
   .gallery-item img { transition: transform 420ms var(--ease-smooth); }
@@ -661,11 +680,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <span data-content="hero.heading">Čas na vaše ďalšie dobrodružstvo.</span>
     </h1>
     <p class="hero-copy-shadow mt-6 text-cream text-lg max-w-xl mx-auto" data-content="hero.subheading">Naplánujeme ho za vás.</p>
+    <!-- Google rating chip (assets/trust.js); empty when there are no reviews to show -->
+    <div id="hero-rating-chip" class="hero-rating-slot"></div>
     <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
       <a href="#tours" class="btn-pill btn-pill--primary btn-pill--glow" data-content="hero.ctaLabel">Rezervovať</a>
       <button type="button" class="btn-pill btn-pill--ghost" data-open-modal data-content="hero.ctaSecondaryLabel">Mám otázku</button>
     </div>
   </div>
+</section>
+
+<!-- ============ 1b. "POSLEDNÉ RECENZIE" STRIP (assets/trust.js; hidden when there are no reviews) ============ -->
+<section id="recenzie-strip" class="review-strip-section" hidden>
+  <div id="review-strip-root" class="max-w-7xl mx-auto px-6 lg:px-10"></div>
 </section>
 
 <!-- ============ 2. ABOUT ============ -->
@@ -695,7 +721,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
-<!-- ============ 3. TOURS ============ -->
+<!-- ============ 3. REVIEWS — the "4,9" Google rating beside the video testimonials, right after the guides intro.
+     Desktop: heading + rating + CTA on the left, the three videos on the right. Phones: heading, rating, videos, CTA. ============ -->
+<section id="testimonials" class="py-[var(--space-section)] bg-surface overflow-hidden testimonials-bg">
+  <div class="testimonials-layout relative max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="testimonials-intro reveal">
+      <h2 class="font-display font-bold text-3xl sm:text-4xl heading-tight" data-content="testimonialsSection.heading">Skúsenosti našich verných klientov:</h2>
+      <!-- Google rating headline (assets/trust.js); empty when there are no reviews to show -->
+      <div id="testimonials-rating" class="testimonials-rating"></div>
+    </div>
+
+    <div id="testimonial-track" class="testimonials-videos reveal" role="group" aria-label="Videoreferencie klientov"></div>
+
+    <div class="testimonials-cta reveal">
+      <button type="button" class="btn-pill btn-pill--secondary btn-pill--glow" data-open-modal data-content="testimonialsSection.ctaLabel">Rezervovať</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. TOURS ============ -->
 <section id="tours" class="py-[var(--space-section)] bg-cream/40">
   <div class="max-w-7xl mx-auto px-6 lg:px-10">
     <div class="text-center max-w-2xl mx-auto mb-8 reveal">
@@ -713,7 +757,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
-<!-- ============ 4. PROCESS ============ -->
+<!-- ============ 5. PROCESS ============ -->
 <section id="process" class="relative py-[var(--space-section)] bg-navy900 grain overflow-hidden">
   <div class="process-pattern absolute inset-0 pointer-events-none" aria-hidden="true"></div>
   <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
@@ -723,19 +767,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div id="process-steps" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10"></div>
     <div class="text-center mt-14 reveal">
       <button type="button" class="btn-pill btn-pill--primary btn-pill--glow" data-open-modal data-content="process.ctaLabel">Rezervovať</button>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 5. TESTIMONIALS ============ -->
-<section id="testimonials" class="py-[var(--space-section)] bg-surface overflow-hidden testimonials-bg">
-  <div class="relative max-w-7xl mx-auto px-6 lg:px-10">
-    <h2 class="font-display font-bold text-3xl sm:text-4xl heading-tight text-center max-w-2xl mx-auto mb-14 reveal" data-content="testimonialsSection.heading">Skúsenosti našich verných klientov:</h2>
-
-    <div id="testimonial-track" class="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10 max-w-[380px] lg:max-w-[1120px] mx-auto reveal" role="group" aria-label="Videoreferencie klientov"></div>
-
-    <div class="text-center mt-14 reveal">
-      <button type="button" class="btn-pill btn-pill--secondary btn-pill--glow" data-open-modal data-content="testimonialsSection.ctaLabel">Rezervovať</button>
     </div>
   </div>
 </section>
@@ -885,6 +916,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- ============ LIGHTBOX ============ -->
 <div id="lightbox" class="fixed inset-0 z-[80] flex items-center justify-center p-4" hidden>
   <div class="lightbox-panel relative max-w-4xl w-full">
+    <span id="lightbox-counter" class="lightbox-counter" aria-live="polite"></span>
     <button type="button" id="lightbox-close" class="absolute -top-12 right-0 text-cream/80 hover:text-cream p-2" aria-label="Zavrieť galériu">
       <svg class="w-6 h-6" style="fill:currentColor" aria-hidden="true"><use href="#icon-close"/></svg>
     </button>
@@ -905,12 +937,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <svg class="w-7 h-7" style="fill:currentColor" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
 </a>
 
-<!-- Wistia is loaded lazily by main.js when the testimonials section nears the
+<!-- Wistia is loaded lazily (assets/trust.js, called from main.js) when the testimonials section nears the
      viewport. Eagerly it cost ~340 KB over 26 requests (and pulled in Sentry)
      for videos most visitors never scroll to, dominating main-thread time.
      The wistia-player:not(:defined) rule above renders the poster meanwhile. -->
 
 <script src="content.js"></script>
+<script src="/reviews.js"></script>
+<script src="/assets/trust.js"></script>
 <script src="../main.js"></script>
 </body>
 </html>

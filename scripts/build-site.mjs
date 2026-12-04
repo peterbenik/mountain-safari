@@ -12,7 +12,8 @@
    Run after build-tour-pages.mjs:
      node scripts/build-tour-pages.mjs && node scripts/build-site.mjs
    ========================================================================== */
-import { rmSync, mkdirSync, cpSync, existsSync, readdirSync, statSync } from 'fs';
+import { rmSync, mkdirSync, cpSync, existsSync, readdirSync, statSync, readFileSync, writeFileSync } from 'fs';
+import vm from 'vm';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -29,6 +30,7 @@ const PUBLISH = [
   'impressum.html',
   'main.js',
   'content.js',
+  'reviews.js',
   'robots.txt',
   'sitemap.xml',
   'favicon.svg',
@@ -68,6 +70,27 @@ for (const banned of FORBIDDEN) {
 // dist/pl must not carry the PL source content file under its build name.
 const plSrc = join(dist, 'pl', 'content.pl.js');
 if (existsSync(plSrc)) throw new Error('REFUSING TO PUBLISH: pl/content.pl.js in dist/');
+
+// Evaluate a browser data file (window.X = {...}) in a sandbox and return window.
+function loadBrowserData(file) {
+  const sandbox = { window: {} };
+  vm.runInNewContext(readFileSync(join(root, file), 'utf8'), sandbox, { filename: file });
+  return sandbox.window;
+}
+
+// ---- Google reviews: sample data must never go live --------------------------
+// reviews.js holds invented placeholder reviews until the client's Google
+// Takeout export is imported. Publishing fake consumer reviews is an unfair
+// commercial practice (EU Omnibus directive), so while `placeholder: true` the
+// deployed file is an EMPTY list — every review component then renders nothing
+// (assets/trust.js), while the rest of the site still ships normally.
+const reviews = loadBrowserData('reviews.js').MS_REVIEWS || {};
+if (reviews.placeholder) {
+  writeFileSync(join(dist, 'reviews.js'),
+    '/* Placeholder reviews withheld from the live build (scripts/build-site.mjs). */\n' +
+    'window.MS_REVIEWS = { placeholder: true, items: [] };\n');
+  console.log('⚠ reviews.js is still PLACEHOLDER data — published an empty review list (no rating chip / strip / review grid live).');
+}
 
 function walk(dir) {
   let files = 0, bytes = 0;

@@ -186,6 +186,7 @@
     if (top.lastFocused) top.lastFocused.focus();
   }
 
+
   document.addEventListener('keydown', (e) => {
     if (overlayStack.length === 0) return;
     const top = overlayStack[overlayStack.length - 1];
@@ -409,86 +410,86 @@
     document.getElementById('process-steps').innerHTML = track + cards;
   }
 
-  /* ===== 6. RENDER: TESTIMONIALS ===== */
+  /* ===== 6. RENDER: REVIEWS — Wistia videos + Google reviews (assets/trust.js) =====
+     Hero rating chip → "Čo sa o nás hovorí?" strip under the hero → videos and the
+     review grid in #testimonials (right after the guides intro). Every review
+     piece renders nothing when there are no (publishable) reviews, and the
+     strip section stays hidden. Wistia loads only on approach: the player
+     bundle is heavy (~340 KB, ~26 requests). */
   function renderTestimonials() {
     const { items } = content.testimonialsSection;
-    document.getElementById('testimonial-track').innerHTML = items.map((t) => `
-      <div class="testimonial-card surface-elevated rounded-card overflow-hidden" style="background:var(--navy-800);">
-        ${t.wistiaId ? `
-          <wistia-player media-id="${t.wistiaId}" aspect="0.5625" style="--wistia-swatch:url('https://fast.wistia.com/embed/medias/${t.wistiaId}/swatch')"></wistia-player>
-        ` : `
-          <div class="flex items-center gap-3 px-6 pt-6">
-            <img src="${imgUrl(t.avatarImage)}" alt="" loading="lazy" width="44" height="44" class="w-11 h-11 rounded-full object-cover shrink-0" />
-            <span class="text-cream/90 text-sm font-medium">${escapeHtml(t.name)}</span>
-          </div>
-          <div class="p-6 flex flex-col gap-3">
-            <svg class="w-6 h-6 text-periwinkle/50 shrink-0" style="fill:currentColor" aria-hidden="true"><use href="#icon-quote"/></svg>
-            <p class="font-serif italic text-cream text-base leading-snug">${escapeHtml(t.quote)}</p>
-          </div>
-        `}
-      </div>
-    `).join('');
+    document.getElementById('testimonial-track').innerHTML = items.map(window.MSTrust.videoCard).join('');
+    window.MSTrust.initWistiaLazyLoad(document.getElementById('testimonials'), items);
   }
 
-  /* ===== 6b. WISTIA — loaded on approach, not on page load =====
-     The player bundle is heavy (~340 KB across ~26 requests, plus Sentry) and
-     the testimonials sit well below the fold, so loading it eagerly dominated
-     main-thread time for no benefit. rootMargin gives it a head start so the
-     video is usually ready by the time the section is actually on screen. */
-  function initWistiaLazyLoad() {
-    const section = document.getElementById('testimonials');
-    if (!section) return;
-    const ids = (content.testimonialsSection.items || []).map((t) => t.wistiaId).filter(Boolean);
-    if (!ids.length) return;
+  function renderReviews() {
+    const T = window.MSTrust;
+    if (!T.hasReviews()) return;
+    document.getElementById('hero-rating-chip').innerHTML = T.ratingChip({ href: '#recenzie-strip' });
 
-    let loaded = false;
-    const load = () => {
-      if (loaded) return;
-      loaded = true;
-      const add = (src, module) => {
-        const el = document.createElement('script');
-        el.src = src;
-        el.async = true;
-        if (module) el.type = 'module';
-        document.body.appendChild(el);
-      };
-      add('https://fast.wistia.com/player.js', false);
-      ids.forEach((id) => add(`https://fast.wistia.com/embed/${id}.js`, true));
-    };
+    const strip = document.getElementById('recenzie-strip');
+    document.getElementById('review-strip-root').innerHTML = T.reviewStrip({ seeAllHref: '#testimonials' });
+    strip.hidden = false;
 
-    if (!('IntersectionObserver' in window)) { load(); return; }
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { load(); io.disconnect(); }
-    }, { rootMargin: '600px 0px' });
-    io.observe(section);
+    // The written reviews live in the strip; next to the videos only the score.
+    document.getElementById('testimonials-rating').innerHTML = T.ratingSummary();
+    T.enhance(document);
   }
 
-  /* ===== 7. RENDER: GALLERY + LIGHTBOX ===== */
+  /* ===== 7. RENDER: GALLERY + LIGHTBOX =====
+     The grid shows the first GALLERY_VISIBLE photos; when there are more, the
+     last visible tile carries a "Všetky fotky (N)" overlay and the lightbox
+     walks through all of them. Placeholder slots only exist on localhost. */
+  const GALLERY_VISIBLE = 6;
+  let galleryImages = [];
+
   function renderGallery() {
-    document.getElementById('gallery-grid').innerHTML = content.gallerySection.images.map((img, i) => `
-      <button type="button" class="gallery-item aspect-square" data-gallery-index="${i}">
-        <img src="${imgUrl(img.src)}" alt="${escapeHtml(img.alt)}" loading="lazy" width="900" height="900" class="w-full h-full object-cover" />
-      </button>
-    `).join('');
+    galleryImages = window.MSTrust.visibleImages(content.gallerySection.images);
+    const n = galleryImages.length;
+    const shown = galleryImages.slice(0, GALLERY_VISIBLE);
+    const allAria = (content.reviewsUi.photosAllAria || '').replace('{n}', String(n));
+    document.getElementById('gallery-grid').innerHTML = shown.map((img, i) => {
+      const more = i === shown.length - 1 && n > shown.length;
+      return `
+      <button type="button" class="gallery-item aspect-square" data-gallery-index="${i}"${more ? ` aria-label="${escapeHtml(allAria)}"` : ''}>
+        <img src="${imgUrl(img.src)}" alt="${more ? '' : escapeHtml(img.alt)}" loading="lazy" width="900" height="900" class="w-full h-full object-cover" />
+        ${more ? window.MSTrust.allPhotosOverlay(n, content.reviewsUi.galleryAllLabel) : ''}
+      </button>`;
+    }).join('');
   }
 
   const lightbox = document.getElementById('lightbox');
   const lightboxImage = document.getElementById('lightbox-image');
+  const lightboxCounter = document.getElementById('lightbox-counter');
   let lightboxIndex = 0;
+  let lightboxImages = []; // the set on show: the gallery, or one review's photos
 
   function updateLightboxImage() {
-    const img = content.gallerySection.images[lightboxIndex];
+    const img = lightboxImages[lightboxIndex];
+    if (!img) return;
     lightboxImage.src = imgUrl(img.src);
-    lightboxImage.alt = img.alt;
+    lightboxImage.alt = img.alt || '';
+    if (lightboxCounter) lightboxCounter.textContent = `${lightboxIndex + 1} / ${lightboxImages.length}`;
+    // Warm the neighbours so prev/next swaps are instant.
+    [lightboxIndex - 1, lightboxIndex + 1].forEach((i) => {
+      const nb = lightboxImages[(i + lightboxImages.length) % lightboxImages.length];
+      if (nb) { const pre = new Image(); pre.src = imgUrl(nb.src); }
+    });
   }
-  function openLightbox(index) {
+  // `images` defaults to the page gallery; review photos pass their own list.
+  function openLightbox(index, images) {
+    lightboxImages = images || galleryImages;
     lightboxIndex = index;
+    lightbox.classList.toggle('is-single', lightboxImages.length < 2);
     updateLightboxImage();
     openOverlay({ backdrop: lightbox, panel: lightbox.querySelector('.lightbox-panel'), initialFocus: document.getElementById('lightbox-close') });
   }
   function closeLightbox() { closeTopOverlay(); }
-  function lightboxPrev() { lightboxIndex = (lightboxIndex - 1 + content.gallerySection.images.length) % content.gallerySection.images.length; updateLightboxImage(); }
-  function lightboxNext() { lightboxIndex = (lightboxIndex + 1) % content.gallerySection.images.length; updateLightboxImage(); }
+  function lightboxPrev() { lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length; updateLightboxImage(); }
+  function lightboxNext() { lightboxIndex = (lightboxIndex + 1) % lightboxImages.length; updateLightboxImage(); }
+
+  // Review photos (assets/trust.js) open their own set in this same viewer.
+  window.MSLightbox = { open: (images, index) => openLightbox(index || 0, images) };
 
   document.getElementById('gallery-grid').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-gallery-index]');
@@ -503,6 +504,16 @@
     if (e.key === 'ArrowLeft') lightboxPrev();
     if (e.key === 'ArrowRight') lightboxNext();
   });
+  // Swipe on phones: a mostly-horizontal drag of 40px+ flips the photo.
+  let swipeX = null, swipeY = null;
+  lightboxImage.addEventListener('touchstart', (e) => { swipeX = e.touches[0].clientX; swipeY = e.touches[0].clientY; }, { passive: true });
+  lightboxImage.addEventListener('touchend', (e) => {
+    if (swipeX == null) return;
+    const dx = e.changedTouches[0].clientX - swipeX;
+    const dy = e.changedTouches[0].clientY - swipeY;
+    swipeX = swipeY = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? lightboxNext : lightboxPrev)();
+  }, { passive: true });
 
   /* ===== 8. RENDER: FAQ ACCORDION ===== */
   function renderFaq() {
@@ -824,6 +835,7 @@
 
   /* ===== 15. INIT ===== */
   function init() {
+    window.MSTrust.init({ content, imgUrl });
     hydrateContent();
     renderNavLinks();
     renderLangSwitcher();
@@ -834,7 +846,7 @@
     initToursExpand();
     renderProcess();
     renderTestimonials();
-    initWistiaLazyLoad();
+    renderReviews();
     renderGallery();
     renderFaq();
     renderFooterGuides();

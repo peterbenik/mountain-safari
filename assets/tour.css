@@ -25,9 +25,55 @@
   font-size: 0.82rem; font-weight: 500;
 }
 
+/* Hero facts — phones get a labelled 2×2 glass grid instead of the pill row
+   (four pills wrap into three ragged rows at 390px). */
+.tour-facts { display: none; }
+@media (max-width: 639.98px) {
+  .tour-hero__meta { display: none !important; }
+  .tour-facts {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1.25rem; border-radius: 16px; overflow: hidden;
+    background: rgba(20, 27, 46, 0.34);
+    border: 1px solid rgba(245, 240, 230, 0.2);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    box-shadow: 0 16px 36px -18px rgba(10, 14, 24, 0.7), inset 0 1px 0 rgba(245, 240, 230, 0.08);
+  }
+  .tour-fact { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.8rem 0.9rem; min-width: 0; }
+  .tour-fact:nth-child(odd) { border-right: 1px solid rgba(245, 240, 230, 0.14); }
+  .tour-fact:nth-child(-n+2) { border-bottom: 1px solid rgba(245, 240, 230, 0.14); }
+  .tour-fact__icon { width: 1rem; height: 1rem; flex: none; margin-top: 0.1rem; fill: currentColor; color: rgba(245, 240, 230, 0.72); }
+  .tour-fact__label { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(245, 240, 230, 0.62); line-height: 1.2; }
+  .tour-fact__value { margin-top: 0.2rem; font-family: 'Sora', sans-serif; font-weight: 600; font-size: 0.92rem; line-height: 1.25; color: var(--cream); }
+  .tour-fact__value svg { vertical-align: -2px; }
+}
+
+/* Related tours — a swipe row on phones (three stacked cards ran ~1 700px),
+   the next card peeking in as the affordance; grid from 640px. */
+@media (max-width: 639.98px) {
+  .related-track {
+    display: flex; gap: 1rem;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: -1.5rem; padding: 0.25rem 1.5rem 1.5rem; scroll-padding-inline: 1.5rem;
+  }
+  .related-track::-webkit-scrollbar { display: none; }
+  .related-track > .tour-card { flex: 0 0 86%; scroll-snap-align: start; }
+  /* narrower cards: keep the duration on one line, slightly smaller stars */
+  .related-track .info-strip { left: 0.75rem; right: 0.75rem; padding-inline: 0.8rem; gap: 0.5rem; }
+  .related-track .info-strip > span { white-space: nowrap; }
+  .related-track .info-strip .w-4 { width: 0.85rem; height: 0.85rem; }
+}
+
 /* ===== SECTION RHYTHM ===== */
 .tour-section { scroll-margin-top: 6rem; }
 .tour-section + .tour-section { margin-top: clamp(2.75rem, 5vw, 4.5rem); }
+
+/* Photo mosaic + "Posledné recenzie" strip above the numbered sections
+   (assets/trust.js). Collapses when neither has content. */
+.tour-trust-top { display: grid; gap: clamp(2.25rem, 4vw, 3rem); margin-bottom: clamp(2.75rem, 5vw, 4.5rem); min-width: 0; }
+.tour-trust-top > * { min-width: 0; }
+.tour-reviews-strip .rs-head--lead { align-items: flex-end; margin-bottom: 1.25rem; }
+.tour-videos-title { margin: 1.25rem 0 1rem; font-size: clamp(1.15rem, 1.8vw, 1.35rem); }
+.tour-detail-grid > main { min-width: 0; }
 .section-eyebrow {
   font-family: 'Playfair Display', Georgia, serif; font-style: italic;
   color: var(--royal); opacity: 0.6; font-size: 0.95rem;
