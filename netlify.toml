@@ -60,7 +60,10 @@
 
 # Asset filenames are NOT content-hashed, so `immutable` would strand a
 # replaced photo in browser caches for a year. 30 days + stale-while-revalidate
-# is the safe ceiling until a hashing step exists.
+# is the safe ceiling. Scripts/stylesheets are safe despite the 30 days:
+# build-site.mjs stamps every local .js/.css reference with ?v=<content hash>,
+# so a changed file gets a new URL. Images are not stamped — give a replaced
+# photo a new file name.
 [[headers]]
   for = "/brand_assets/*"
   [headers.values]

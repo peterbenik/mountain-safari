@@ -15,7 +15,8 @@
 import { rmSync, mkdirSync, cpSync, existsSync, readdirSync, statSync, readFileSync, writeFileSync } from 'fs';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { dirname, join, resolve } from 'path';
+import { createHash } from 'crypto';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -112,7 +113,34 @@ const html = [];
   }
 })(dist);
 
+// ---- Cache-busting: stamp every local .js/.css reference with ?v=<hash> ----
+// /assets/* is cached for 30 days (netlify.toml) and file names are not
+// hashed, so without this a returning visitor keeps running an old tour.js /
+// tour.css against new HTML for up to a month (seen on phones, 4 Dec 2026).
+// HTML always revalidates, so a changed hash makes every browser fetch the
+// new file — including ones already holding the stale copy.
+const hashCache = new Map();
+function fileHash(p) {
+  if (!hashCache.has(p)) hashCache.set(p, createHash('sha1').update(readFileSync(p)).digest('hex').slice(0, 10));
+  return hashCache.get(p);
+}
+let stamped = 0;
+for (const rel of html) {
+  const file = join(dist, rel);
+  const dir = dirname(file);
+  const src = readFileSync(file, 'utf8');
+  const out = src.replace(/(\s(?:src|href)=")([^"?#]+\.(?:js|css))(")/g, (m, pre, url, post) => {
+    if (/^(?:[a-z]+:)?\/\//i.test(url)) return m; // external (CDN, fonts)
+    const target = url.startsWith('/') ? join(dist, url) : resolve(dir, url);
+    if (!target.startsWith(dist) || !existsSync(target)) return m;
+    stamped++;
+    return `${pre}${url}?v=${fileHash(target)}${post}`;
+  });
+  if (out !== src) writeFileSync(file, out);
+}
+
 console.log(`✓ dist/ assembled — ${copied}/${PUBLISH.length} entries, ${files} files, ${(bytes / 1048576).toFixed(1)} MB`);
+console.log(`✓ ${stamped} script/stylesheet references cache-busted with ?v=<hash>`);
 console.log(`✓ ${html.length} HTML pages`);
 if (missing.length) console.log(`  not present (skipped): ${missing.join(', ')}`);
 console.log('✓ no source, tooling or secrets in dist/');
