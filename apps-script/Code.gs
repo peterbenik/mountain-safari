@@ -2,6 +2,12 @@
 const SHEET_ID = '1blmq_ERUEj5C_2nvrnC05jgJNLLYg4xY2V8butniL-A'; // from the sheet URL: .../d/<THIS_PART>/edit
 const SHEET_NAME = 'Leads - M.Safari';                              // tab name
 const OWNER_EMAILS = ['info@mountainsafari.sk', 'peterbenik@benzomarketing.com']; // lead notifications
+
+// Christmas voucher orders (assets/voucher.js, payload typ: "poukaz") go to their
+// OWN TAB in the same spreadsheet — a twin of the leads tab (same columns and
+// look) — never into the leads tab itself, never into the commission ledger.
+// Created automatically; run setupVoucherSheet() once to see it straight away.
+const VOUCHER_SHEET_NAME = 'Poukazy - M.Safari';
 const BUSINESS_NAME = 'Mountain Safari';
 const WHATSAPP_PHONE = '421903624085';                   // digits only, country code, no + — keep in sync with content.js whatsapp.phone
 
@@ -66,9 +72,10 @@ const PRICE_TABLE = [
   ['Zimný Lomnický štít',  370,  420,  ''],
 ];
 
-const LEAD_HEADERS = ['Čas', 'Meno', 'Telefón', 'E-mail', 'Výstup', 'Termín', 'Správa', 'Počet osôb'];
+const LEAD_HEADERS = ['Čas', 'Meno', 'Telefón', 'E-mail', 'Výstup', 'Počet osôb', 'Správa'];
 const STATUSES = ['Dopyt', 'Potvrdené', 'Zrealizované', 'Zaplatené', 'Zrušené'];
-const SOURCES = ['Formulár', 'Telefón', 'WhatsApp', 'Iné'];
+const SOURCES = ['Formulár', 'Telefón', 'WhatsApp', 'Poukaz', 'Iné'];
+const VOUCHER_SOURCE = 'Poukaz'; // Zdroj of voucher rows in the Provízia ledger
 // ────────────────────────────────────────────────────────
 
 // Brand tokens — kept in sync with index.html's :root CSS variables
@@ -78,6 +85,8 @@ const BRAND = {
   cream: '#F5F0E6',
   ink: '#1A1A1A',
   muted: '#6B7280',
+  // Voucher e-mails only — the Christmas red of assets/voucher.css.
+  xmasRed: '#A51E27',
 };
 
 function escapeHtml(str) {
@@ -89,11 +98,12 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function emailShell(bodyHtml) {
+// headerColor: optional, the voucher e-mails pass the Christmas red.
+function emailShell(bodyHtml, headerColor) {
   return (
     '<div style="background:' + BRAND.cream + ';padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">' +
       '<div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(20,27,46,0.12);">' +
-        '<div style="background:' + BRAND.navy + ';padding:28px 32px;">' +
+        '<div style="background:' + (headerColor || BRAND.navy) + ';padding:28px 32px;">' +
           '<span style="font-family:Georgia,\'Times New Roman\',serif;font-size:22px;letter-spacing:0.02em;color:#FFFFFF;">' + BUSINESS_NAME + '</span>' +
         '</div>' +
         '<div style="padding:32px;color:' + BRAND.ink + ';font-size:15px;line-height:1.65;">' +
@@ -188,20 +198,239 @@ function testResend() {
     : 'RESULT: FAILED — the response above says why.');
 }
 
+/* Bump this whenever Code.gs changes in a way that has to reach the live URL.
+   The Apps Script EDITOR always runs the newest saved code, but the /exec URL
+   serves whichever VERSION was last deployed — the two drift apart silently and
+   look identical from the outside. doGet() below makes the deployed version
+   readable, so "did the redeploy actually take?" stops being guesswork:
+
+     curl -s '<the /exec URL>'
+
+   Reports the version plus whether the commission tabs exist. No customer data,
+   no side effects — safe to call any time. */
+const CODE_VERSION = '2026-12-03-voucher-4';
+
+function doGet() {
+  let priceSheet = null, commissionSheet = null, leadCols = null, leadHeader = null, err = null;
+  let voucherSheet = null;
+  try {
+    const ss = SpreadsheetApp.openById(SHEET_ID);
+    priceSheet = !!ss.getSheetByName(PRICE_SHEET);
+    commissionSheet = !!ss.getSheetByName(COMMISSION_SHEET);
+    const leads = ss.getSheetByName(SHEET_NAME);
+    leadCols = leads ? leads.getLastColumn() : 0;
+    leadHeader = leads && leads.getLastRow() > 0
+      ? leads.getRange(1, 1, 1, Math.max(leadCols, 1)).getValues()[0] : [];
+    // Does the voucher tab exist yet? (setupVoucherSheet() or the first order creates it)
+    voucherSheet = !!ss.getSheetByName(VOUCHER_SHEET_NAME);
+  } catch (e2) {
+    err = String(e2);
+  }
+  return ContentService
+    .createTextOutput(JSON.stringify({
+      version: CODE_VERSION,
+      expectsPartySize: true,
+      cennikExists: priceSheet,
+      proviziaExists: commissionSheet,
+      leadColumns: leadCols,
+      leadHeader: leadHeader,
+      voucherSheet: voucherSheet,
+      error: err,
+    }, null, 2))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ── VOUCHER ORDERS (Christmas promo) ──────────────────────────────────────
+   Sent by assets/voucher.js with { typ: 'poukaz', meno, telefon, email, poukaz,
+   pocetOsob, preKoho, sprava, jazyk }. Kept apart from bookings: its own tab
+   (VOUCHER_SHEET_NAME) in the leads spreadsheet with the SAME 7 columns as the
+   leads tab — the voucher's peak goes in "Výstup", the recipient and the
+   dedication in "Správa". It also adds a row to the Provízia ledger (Zdroj
+   "Poukaz", price from Cenník), so voucher revenue share adds up with the
+   bookings. The customer gets a voucher confirmation — NOT the pre-tour gear
+   briefing.
+   E-mails (client's call, 3 Dec): the owner notification is festive on
+   purpose (red header, 🎁) so voucher leads stand out from bookings; the
+   customer e-mail keeps the plain layout and wording but in Christmas red,
+   with "Vianočný darček" in the subject. A festive layout raises the odds of
+   Gmail's Promotions tab — dragging one to Primary trains an inbox.
+   PLACEHOLDER COPY in the customer e-mail: confirm wording with the client
+   before this version is deployed. */
+
+// Sheets turns a leading = + - @ into a formula; free text must stay text.
+function asText(v) {
+  const s = String(v == null ? '' : v);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+// The voucher tab, created on first use as a twin of the leads tab: same
+// header row (values + formatting), column widths, frozen rows and date format,
+// placed right after it. Only the header and the column formats are copied —
+// never any lead data or per-row highlighting.
+function voucherSheet_(ss) {
+  let sheet = ss.getSheetByName(VOUCHER_SHEET_NAME);
+  if (sheet) return sheet;
+  const leads = ss.getSheetByName(SHEET_NAME);
+  const n = LEAD_HEADERS.length;
+  sheet = ss.insertSheet(VOUCHER_SHEET_NAME, leads ? leads.getIndex() : ss.getNumSheets());
+  sheet.getRange(1, 1, 1, n).setValues([LEAD_HEADERS]);
+  if (leads && leads.getLastRow() > 0) {
+    leads.getRange(1, 1, 1, n).copyTo(sheet.getRange(1, 1, 1, n), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+    for (let c = 1; c <= n; c++) sheet.setColumnWidth(c, leads.getColumnWidth(c));
+    if (leads.getFrozenRows()) sheet.setFrozenRows(leads.getFrozenRows());
+    if (leads.getLastRow() > 1) sheet.getRange('A2:A').setNumberFormat(leads.getRange('A2').getNumberFormat());
+  }
+  // Telefón (column C) as plain text, same reason as the leads tab.
+  sheet.getRange('C2:C').setNumberFormat('@');
+  return sheet;
+}
+
+// Run once from the Apps Script editor (function dropdown → setupVoucherSheet
+// → Run) to create the voucher tab now instead of on the first order.
+// Safe to run again: it never touches existing rows. It also adds "Poukaz" to
+// the Zdroj dropdown of the existing Provízia tab.
+function setupVoucherSheet() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  voucherSheet_(ss);
+  const comm = ss.getSheetByName(COMMISSION_SHEET);
+  if (comm) {
+    comm.getRange(2, 5, Math.min(COMM_ROWS, comm.getMaxRows()) - 1, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(SOURCES, true).build());
+  }
+  Logger.log('OK: hárok "' + VOUCHER_SHEET_NAME + '" je pripravený'
+    + (comm ? ', v hárku "' + COMMISSION_SHEET + '" pribudol zdroj "' + VOUCHER_SOURCE + '".' : '.'));
+}
+
+function handleVoucher(data) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sheet = voucherSheet_(ss);
+  if (sheet.getLastRow() === 0) sheet.appendRow(LEAD_HEADERS); // tab emptied by hand
+  sheet.getRange('C2:C').setNumberFormat('@');
+  // Same 7 columns as a lead; the voucher extras live in "Správa".
+  const note = [
+    data.preKoho ? 'Pre koho: ' + data.preKoho : '',
+    data.sprava ? (data.preKoho ? 'Venovanie: ' : '') + data.sprava : '',
+  ].filter(Boolean).join('\n');
+  sheet.appendRow([
+    new Date(),
+    asText(data.meno),
+    data.telefon || '',
+    asText(data.email),
+    asText(data.poukaz),
+    data.pocetOsob || '',
+    asText(note),
+  ]);
+
+  // Revenue share: same ledger, same price list as bookings. Isolated like the
+  // booking path — a problem here must never cost the voucher order.
+  try {
+    appendCommissionRow(ss, { meno: asText(data.meno), vystup: data.poukaz, pocetOsob: data.pocetOsob }, VOUCHER_SOURCE,
+      'Poukaz — keď ho obdarovaný uplatní, za ten istý výstup už nepočítajte ďalší riadok.');
+  } catch (commErr) {
+    console.error('voucher commission row failed', commErr);
+  }
+
+  const meno = escapeHtml(data.meno);
+  const telefon = escapeHtml(data.telefon);
+  const email = escapeHtml(data.email);
+  const poukaz = escapeHtml(data.poukaz) || '—';
+  const pocetOsob = escapeHtml(data.pocetOsob) || '—';
+  const preKoho = escapeHtml(data.preKoho) || '—';
+  const sprava = escapeHtml(data.sprava) || '—';
+  const rows = [
+    ['Meno', '<b>' + meno + '</b>'],
+    ['Telefón', telefon],
+    ['E-mail', email],
+    ['Poukaz na', poukaz],
+    ['Počet osôb', pocetOsob],
+    ['Pre koho', preKoho],
+    ['Venovanie / poznámka', sprava],
+  ];
+
+  const sendErrors = [];
+  const stripNewlines = (s) => String(s || '—').replace(/[\r\n]+/g, ' ').trim() || '—';
+  try {
+    const ownerBody =
+      '<h2 style="margin:0 0 16px;font-family:Georgia,serif;font-size:20px;color:' + BRAND.xmasRed + ';">🎁 Nový dopyt na vianočný poukaz</h2>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:14px;">' +
+        rows.map(function (r) {
+          return '<tr><td style="padding:6px 0;color:' + BRAND.muted + ';width:160px;vertical-align:top;">' + r[0] + '</td><td style="padding:6px 0;">' + r[1] + '</td></tr>';
+        }).join('') +
+      '</table>' +
+      '<p style="margin:18px 0 0;color:' + BRAND.muted + ';font-size:13px;">Uložené v tabuľke leadov, hárok „' + VOUCHER_SHEET_NAME + '“.</p>';
+    const ownerText = 'Nový dopyt na vianočný poukaz\n\n' +
+      rows.map(function (r) { return r[0] + ': ' + r[1].replace(/<\/?b>/g, '') + '\n'; }).join('');
+    sendEmail(OWNER_EMAILS, '🎁 Nový dopyt na poukaz · ' + stripNewlines(data.poukaz) + ' · ' + stripNewlines(data.meno),
+              ownerText, emailShell(ownerBody, BRAND.xmasRed), data.email || null);
+  } catch (mailErr) {
+    sendErrors.push('owner: ' + mailErr);
+    console.error('voucher owner email failed', mailErr);
+  }
+
+  if (data.email) {
+    const waLink = 'https://wa.me/' + WHATSAPP_PHONE;
+    const P = 'margin:0 0 14px;';
+    const summary =
+      '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:separate;margin:0 0 20px;background:' + BRAND.cream + ';border-left:3px solid ' + BRAND.xmasRed + ';border-radius:4px;">' +
+        '<tr><td style="padding:16px 18px;">' +
+          '<div style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:' + BRAND.muted + ';">Váš dopyt</div>' +
+          '<div style="margin:0 0 4px;font-size:15px;"><span style="color:' + BRAND.muted + ';">Poukaz na: </span><b>' + poukaz + '</b></div>' +
+          (pocetOsob !== '—' ? '<div style="margin:0 0 4px;font-size:15px;"><span style="color:' + BRAND.muted + ';">Počet osôb: </span><b>' + pocetOsob + '</b></div>' : '') +
+          (preKoho !== '—' ? '<div style="margin:0;font-size:15px;"><span style="color:' + BRAND.muted + ';">Pre koho: </span><b>' + preKoho + '</b></div>' : '') +
+        '</td></tr>' +
+      '</table>';
+    // PLACEHOLDER COPY — the client sends the final wording; until then only the
+    // colour (Christmas red) and the subject are seasonal.
+    const clientBody =
+      '<p style="' + P + '">Zdravím' + (meno ? ' ' + meno : '') + ',</p>' +
+      '<p style="' + P + '">ďakujeme, váš dopyt na poukaz sme prijali.</p>' +
+      summary +
+      '<p style="' + P + '">Do 24 hodín sa vám ozveme s ďalšími krokmi — platbou a doručením poukazu.</p>' +
+      '<p style="' + P + '">Obdarovaný si termín výstupu dohodne priamo s nami, podľa podmienok v horách.</p>' +
+      '<p style="' + P + '">Ak máte otázku, odpovedzte na tento e-mail alebo nám napíšte na WhatsApp: <a href="' + waLink + '" style="color:' + BRAND.xmasRed + ';">' + waLink.replace('https://', '') + '</a>.</p>' +
+      '<p style="margin:24px 0 0;">S pozdravom<br><b>' + BUSINESS_NAME + '</b></p>';
+    const clientText =
+      'Zdravím' + (meno ? ' ' + meno : '') + ',\n\n' +
+      'ďakujeme, váš dopyt na poukaz sme prijali.\n\n' +
+      'VÁŠ DOPYT\nPoukaz na: ' + poukaz + '\n' +
+      (pocetOsob !== '—' ? 'Počet osôb: ' + pocetOsob + '\n' : '') +
+      (preKoho !== '—' ? 'Pre koho: ' + preKoho + '\n' : '') +
+      '\nDo 24 hodín sa vám ozveme s ďalšími krokmi — platbou a doručením poukazu.\n' +
+      'Obdarovaný si termín výstupu dohodne priamo s nami, podľa podmienok v horách.\n\n' +
+      'Ak máte otázku, odpovedzte na tento e-mail alebo nám napíšte na WhatsApp: ' + waLink + '\n\n' +
+      'S pozdravom\n' + BUSINESS_NAME;
+    try {
+      sendEmail(data.email, 'Vianočný darček: prijali sme váš dopyt — ' + BUSINESS_NAME, clientText,
+                emailShell(clientBody, BRAND.xmasRed), REPLY_TO_EMAIL);
+    } catch (mailErr) {
+      sendErrors.push('customer: ' + mailErr);
+      console.error('voucher customer email failed', mailErr);
+    }
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify(sendErrors.length
+      ? { result: 'success', warning: sendErrors.join('; ') }
+      : { result: 'success' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
+
+    // Voucher orders take their own path (own tab, voucher e-mail).
+    if (data.typ === 'poukaz') return handleVoucher(data);
 
     const ss = SpreadsheetApp.openById(SHEET_ID);
     let sheet = ss.getSheetByName(SHEET_NAME);
     if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(LEAD_HEADERS);
-    } else if (!sheet.getRange(1, LEAD_HEADERS.length).getValue()) {
-      // Migration: the sheet predates the "Počet osôb" column. Appending the
-      // header at the END keeps every existing row's data where it is.
-      sheet.getRange(1, LEAD_HEADERS.length).setValue(LEAD_HEADERS[LEAD_HEADERS.length - 1]);
     }
+    // Restructuring an existing sheet is NOT done here — appendRow runs on the
+    // customer's request and must stay fast and side-effect free. Run
+    // migrateLeadColumns() once from the editor instead.
 
     // Telefón (column C) must be plain text, otherwise Sheets tries to parse a
     // leading "+" as a formula (e.g. "+421 888 888 888") and shows #ERROR!.
@@ -213,13 +442,8 @@ function doPost(e) {
       data.telefon || '',
       data.email || '',
       data.vystup || '',
-      // Termín is LEGACY. The booking form no longer has a date field — any
-      // preferred date now arrives inside Správa. The column stays so the
-      // rows recorded before that change keep their data in the right place;
-      // new rows leave it blank. Safe to hide in the Sheet, not to delete.
-      data.termin || '',
-      data.sprava || '',
       data.pocetOsob || '',
+      data.sprava || '',
     ]);
 
     // Commission ledger. Isolated on purpose: the lead is what matters, and a
@@ -236,7 +460,6 @@ function doPost(e) {
     const email = escapeHtml(data.email);
     const vystup = escapeHtml(data.vystup) || '—';
     const pocetOsob = escapeHtml(data.pocetOsob) || '—';
-    const termin = escapeHtml(data.termin) || '—';
     const sprava = escapeHtml(data.sprava) || '—';
 
     // Notify owner(s) — scannable summary table, reply-to set to the lead so
@@ -299,7 +522,7 @@ function doPost(e) {
       const summaryRows = [
         ['Výstup', vystup],
         ['Počet osôb', pocetOsob],
-        ['Termín', termin !== '—' ? termin : 'dohodneme spoločne'],
+        ['Termín', 'dohodneme spoločne'],
       ];
       const summaryHtml = vystup === '—' ? '' :
         '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:separate;margin:0 0 20px;background:' + BRAND.cream + ';border-left:3px solid ' + BRAND.royal + ';border-radius:4px;">' +
@@ -543,7 +766,7 @@ function lookupPrice(ss, tourName, people) {
   return '';
 }
 
-function appendCommissionRow(ss, data) {
+function appendCommissionRow(ss, data, source, note) {
   const sh = ss.getSheetByName(COMMISSION_SHEET);
   if (!sh) return; // setupCommissionSheets() has not been run yet
 
@@ -565,11 +788,82 @@ function appendCommissionRow(ss, data) {
     data.meno || '',
     data.vystup || '',
     data.pocetOsob || '',
-    SOURCES[0],
+    source || SOURCES[0],
     price,
   ]]);
   sh.getRange(row, 9).setValue(STATUSES[0]);
-  if (price === '') {
-    sh.getRange(row, 10).setValue('Cenu doplňte ručne — pre tento výstup a počet osôb nie je v cenníku sadzba.');
+  const notes = [note || '', price === '' ? 'Cenu doplňte ručne — pre tento výstup a počet osôb nie je v cenníku sadzba.' : '']
+    .filter(Boolean).join(' ');
+  if (notes) sh.getRange(row, 10).setValue(notes);
+}
+
+/* ── ONE-TIME: restructure the Leads sheet ────────────────────────────────
+   Old layout:  Čas | Meno | Telefón | E-mail | Výstup | Termín | Správa | Počet osôb
+   New layout:  Čas | Meno | Telefón | E-mail | Výstup | Počet osôb | Správa
+
+   Počet osôb moves into Termín's place and Termín goes. Run this ONCE from the
+   editor after deploying; it is idempotent, so a second run reports that there
+   is nothing to do rather than mangling the sheet.
+
+   Nothing is discarded: a date sitting in the old Termín column is folded into
+   Správa, which is where the form now collects it anyway. The log says how many
+   were folded, so a surprise there means stop and look before carrying on.  */
+function migrateLeadColumns() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) { Logger.log('Hárok "' + SHEET_NAME + '" neexistuje.'); return; }
+
+  const lastRow = sheet.getLastRow();
+  if (lastRow === 0) {
+    sheet.appendRow(LEAD_HEADERS);
+    Logger.log('Prázdny hárok — zapísaná nová hlavička. Hotovo.');
+    return;
   }
+
+  const width = Math.max(sheet.getLastColumn(), LEAD_HEADERS.length);
+  const values = sheet.getRange(1, 1, lastRow, width).getValues();
+  const header = values[0].map(function (h) { return String(h).trim(); });
+
+  if (header[5] === 'Počet osôb' && header.indexOf('Termín') === -1) {
+    Logger.log('Hárok už má nové poradie stĺpcov — nič sa nemení.');
+    return;
+  }
+
+  const iTermin = header.indexOf('Termín');
+  const iSprava = header.indexOf('Správa');
+  const iPocet  = header.indexOf('Počet osôb');
+  if (iSprava === -1) {
+    Logger.log('Nenašiel som stĺpec "Správa" — migrácia zastavená, aby sa nič nepokazilo.');
+    return;
+  }
+
+  let folded = 0;
+  const out = [LEAD_HEADERS.slice()];
+  for (let r = 1; r < values.length; r++) {
+    const row = values[r];
+    const blank = row.every(function (c) { return c === '' || c === null; });
+    if (blank) continue;
+
+    let sprava = row[iSprava];
+    const termin = iTermin === -1 ? '' : row[iTermin];
+    if (termin !== '' && termin !== null) {
+      sprava = 'Termín: ' + termin + (sprava ? ' — ' + sprava : '');
+      folded++;
+    }
+    out.push([
+      row[0], row[1], row[2], row[3], row[4],
+      iPocet === -1 ? '' : row[iPocet],
+      sprava,
+    ]);
+  }
+
+  // clearContent (not clear) so the plain-text format on the phone column and
+  // any styling the client added survive the rewrite.
+  sheet.getRange(1, 1, lastRow, width).clearContent();
+  sheet.getRange(1, 1, out.length, LEAD_HEADERS.length).setValues(out);
+  sheet.getRange('C2:C').setNumberFormat('@');
+  SpreadsheetApp.flush();
+
+  Logger.log('Hotovo. Riadkov: ' + (out.length - 1)
+    + ' · termínov zlúčených do Správy: ' + folded);
 }

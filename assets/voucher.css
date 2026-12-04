@@ -1,0 +1,439 @@
+/* ==========================================================================
+   CHRISTMAS VOUCHER PROMO — hero ticket, inline band, tour-page callout,
+   modal (pitch / form / success) and the mobile slide-in card. Markup comes
+   from assets/voucher.js; loaded by index.html and the tour pages.
+
+   "Alpine Christmas": the red/pine/gold palette is a SEASONAL campaign palette
+   scoped to these components (client asked for "classic Christmas red"); it is
+   not part of the brand tokens and disappears with the promo.
+     • Red surfaces carry a faint line-art "wrapping paper" pattern
+       (xmas-pattern.svg: presents, trees, snowflakes, baubles) — background
+       noise only, quieter behind the copy and the gift artwork.
+     • Own type pairing, deliberately NOT the site's Sora/Inter nor the
+       ubiquitous Playfair: set by the --xmas-display / --xmas-text tokens
+       below; voucher.js loads the files (XMAS_FONTS) only while the promo runs.
+     • Vouchers are drawn as tickets: perforated stub + half-moon notches
+       (CSS mask), so the drop shadow lives on the unmasked parent.
+   Motion: transform/opacity only; snowfall + twinkle are off under reduced motion.
+   ========================================================================== */
+
+:root {
+  --xmas-red: #A51E27;
+  --xmas-red-bright: #C42F38;
+  --xmas-red-dark: #7A141C;
+  --xmas-red-deep: #4A0B11;
+  --xmas-pine: #1D4A35;
+  --xmas-pine-dark: #133426;
+  --xmas-gold: #C9973F;
+  --xmas-gold-ink: #8F6420;   /* gold that passes contrast on ivory */
+  --xmas-gold-light: #EED196;
+  --xmas-ivory: #FBF6EC;
+  --xmas-paper: #F3EAD8;
+  --xmas-shadow: 0 22px 44px -22px rgba(40, 4, 8, 0.75), 0 6px 14px -8px rgba(40, 4, 8, 0.4);
+
+  /* Type: Besley italic (a Clarendon revival — the face of old railway and
+     mountain-hut tickets; the italic is the gift-card voice, used for every
+     Christmas heading) + Libre Franklin (Franklin Gothic, its classic poster
+     partner). Keep in sync with XMAS_FONTS in assets/voucher.js. */
+  --xmas-display: 'Besley', 'Rockwell', Georgia, serif;
+  --xmas-display-style: italic;
+  --xmas-display-weight: 500;
+  --xmas-display-tracking: -0.015em;
+  --xmas-display-size: 0.94;
+  --xmas-accent-style: italic;   /* gift-card title, "Pre …" line */
+  --xmas-accent-weight: 500;
+  --xmas-text: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+}
+/* Every Christmas component speaks its own type, body copy included. */
+.xmas-band, .xmas-callout, .xmas-modal, .xmas-card, .xmas-ticket { font-family: var(--xmas-text); }
+
+/* ===== SHARED SURFACE: deep red, warm light, line-art pattern, grain ===== */
+.xmas-surface {
+  position: relative; isolation: isolate; overflow: hidden;
+  color: var(--xmas-ivory);
+  background:
+    radial-gradient(70% 90% at 18% 0%, rgba(232, 92, 84, 0.34), transparent 62%),
+    radial-gradient(60% 80% at 92% 100%, rgba(52, 6, 11, 0.6), transparent 65%),
+    linear-gradient(160deg, var(--xmas-red-bright) 0%, var(--xmas-red) 45%, var(--xmas-red-dark) 100%);
+}
+.xmas-surface::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("xmas-pattern.svg") 0 0 / var(--xmas-tile, 300px) auto repeat;
+  opacity: 0.08;
+}
+/* Band: bigger tile, and the pattern thins out behind the copy + the gift so
+   both stay the first thing the eye lands on. */
+.xmas-band { --xmas-tile: 440px; }
+.xmas-band::before {
+  opacity: 0.075;
+  -webkit-mask-image: radial-gradient(ellipse 48% 60% at 30% 50%, rgba(0, 0, 0, 0.35), #000 100%);
+          mask-image: radial-gradient(ellipse 48% 60% at 30% 50%, rgba(0, 0, 0, 0.35), #000 100%);
+}
+.xmas-modal__head { --xmas-tile: 260px; }
+.xmas-surface::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 0.09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Kicker: ✦ VIANOCE 2026 */
+.xmas-kicker {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  font-family: var(--xmas-text); font-weight: 700; font-size: 0.72rem; line-height: 1;
+  letter-spacing: 0.22em; text-transform: uppercase; color: var(--xmas-gold-light);
+}
+.xmas-kicker--sm { font-size: 0.64rem; letter-spacing: 0.2em; }
+.xmas-kicker--ink { color: var(--xmas-gold-ink); }
+.xmas-spark { width: 0.8rem; height: 0.8rem; flex: none; }
+
+/* ===== BUTTONS — "certificate" rectangles with a gold inner hairline ===== */
+.xmas-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+  border-radius: 10px; padding: 0.9rem 1.5rem;
+  font-family: var(--xmas-text); font-weight: 700; font-size: 0.95rem; line-height: 1.2; letter-spacing: 0.005em;
+  cursor: pointer; border: 0; text-decoration: none;
+  transition: transform 260ms var(--ease-spring), box-shadow 240ms var(--ease-smooth), background-color 200ms var(--ease-smooth);
+}
+.xmas-btn svg { width: 1.1rem; height: 1.1rem; flex: none; }
+.xmas-btn:hover { transform: translateY(-2px); }
+.xmas-btn:active { transform: translateY(0) scale(0.98); }
+.xmas-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+/* On red: ivory card stock. */
+.xmas-btn--paper {
+  background: var(--xmas-ivory); color: var(--xmas-red-dark);
+  box-shadow: inset 0 0 0 3px var(--xmas-ivory), inset 0 0 0 4px rgba(201, 151, 63, 0.75), 0 14px 26px -14px rgba(30, 3, 6, 0.85), 0 2px 4px rgba(30, 3, 6, 0.18);
+}
+.xmas-btn--paper:hover { background: #fff; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px rgba(201, 151, 63, 0.95), 0 20px 32px -14px rgba(30, 3, 6, 0.9), 0 3px 6px rgba(30, 3, 6, 0.2); }
+.xmas-btn--paper:focus-visible { outline: 2px solid var(--xmas-gold-light); outline-offset: 3px; border-radius: 12px; }
+/* On ivory: Christmas red with the same hairline. */
+.xmas-btn--red {
+  background: var(--xmas-red); color: var(--xmas-ivory);
+  box-shadow: inset 0 0 0 3px var(--xmas-red), inset 0 0 0 4px rgba(238, 209, 150, 0.55), 0 16px 30px -16px rgba(122, 20, 28, 0.8), 0 3px 8px -3px rgba(74, 11, 17, 0.35);
+}
+.xmas-btn--red:hover { background: var(--xmas-red-dark); box-shadow: inset 0 0 0 3px var(--xmas-red-dark), inset 0 0 0 4px rgba(238, 209, 150, 0.7), 0 20px 34px -16px rgba(122, 20, 28, 0.85), 0 4px 10px -3px rgba(74, 11, 17, 0.4); }
+.xmas-btn--red:focus-visible { outline: 2px solid var(--xmas-red); outline-offset: 3px; border-radius: 12px; }
+.xmas-btn--sm { padding: 0.7rem 1.05rem; font-size: 0.85rem; }
+.xmas-btn--block { width: 100%; }
+.xmas-link {
+  background: none; border: 0; padding: 0.25rem 0; cursor: pointer;
+  font-size: 0.88rem; color: var(--muted);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(107, 114, 128, 0.4);
+  transition: color 200ms var(--ease-smooth);
+}
+.xmas-link:hover { color: var(--ink); }
+.xmas-link:active { color: var(--xmas-red-dark); }
+.xmas-link:focus-visible { outline: 2px solid var(--xmas-red); outline-offset: 3px; border-radius: 4px; }
+
+/* ===== TICKET SHAPE (hero, callout, slide-in) =====
+   --cut = x of the perforation, --notch = notch radius. Two half-height mask
+   layers each punch one half-moon (top / bottom). */
+.xmas-ticket__paper, .xmas-callout__paper, .xmas-card__paper {
+  --notch: 6px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--cut) 0, #0000 calc(100% - 0.5px), #000 100%) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--cut) 100%, #0000 calc(100% - 0.5px), #000 100%) bottom / 100% 51% no-repeat;
+          mask:
+    radial-gradient(circle var(--notch) at var(--cut) 0, #0000 calc(100% - 0.5px), #000 100%) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--cut) 100%, #0000 calc(100% - 0.5px), #000 100%) bottom / 100% 51% no-repeat;
+}
+
+/* ===== 1. HERO TICKET (homepage, above the H1) ===== */
+.voucher-hero-slot:not(:empty) { display: flex; justify-content: center; margin-bottom: 1.5rem; }
+.xmas-ticket {
+  display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
+  color: inherit; text-decoration: none;
+  filter: drop-shadow(0 14px 22px rgba(10, 2, 4, 0.45)) drop-shadow(0 2px 3px rgba(10, 2, 4, 0.35));
+  transition: transform 320ms var(--ease-spring);
+}
+.xmas-ticket__paper {
+  --cut: 3.1rem; --notch: 5px;
+  position: relative; display: flex; align-items: stretch;
+  border-radius: 9px; color: var(--xmas-ivory);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(232, 92, 84, 0.45), transparent 60%),
+    linear-gradient(150deg, var(--xmas-red-bright), var(--xmas-red) 55%, var(--xmas-red-dark));
+  box-shadow: inset 0 0 0 1px rgba(238, 209, 150, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.xmas-ticket__stub {
+  flex: none; width: var(--cut); display: grid; place-items: center;
+  border-right: 1.5px dashed rgba(238, 209, 150, 0.55);
+  color: var(--xmas-gold-light);
+}
+.xmas-ticket__mark { width: 1.8rem; height: auto; }
+.xmas-ticket__text { display: flex; flex-direction: column; justify-content: center; gap: 0.28rem; padding: 0.55rem 0.4rem 0.6rem 0.85rem; min-width: 0; }
+.xmas-ticket__kicker { font-family: var(--xmas-text); font-weight: 700; font-size: 0.6rem; line-height: 1; letter-spacing: 0.22em; text-transform: uppercase; color: var(--xmas-gold-light); }
+.xmas-ticket__label { font-family: var(--xmas-text); font-weight: 600; font-size: 0.88rem; line-height: 1.25; }
+.xmas-ticket__arrow { flex: none; display: grid; place-items: center; padding: 0 0.85rem 0 0.35rem; }
+.xmas-ticket__arrow svg { width: 1rem; height: 1rem; fill: currentColor; opacity: 0.85; transition: transform 260ms var(--ease-spring); }
+.xmas-ticket:hover { transform: translateY(-2px) rotate(-1.2deg); }
+.xmas-ticket:hover .xmas-ticket__arrow svg { transform: translateX(3px); }
+/* Hero ticket jumps down to the band: the arrow points down. */
+.xmas-ticket__arrow--down svg { transform: rotate(90deg); }
+.xmas-ticket:hover .xmas-ticket__arrow--down svg { transform: rotate(90deg) translateX(3px); }
+.xmas-ticket:active { transform: translateY(0) rotate(0) scale(0.98); }
+.xmas-ticket:focus-visible { outline: 2px solid var(--xmas-gold-light); outline-offset: 4px; border-radius: 12px; }
+
+/* Full-width variant: the gift ticket in the tour page's desktop booking card,
+   first in the actions (above "Rezervovať výstup") while the promo runs. */
+.tour-booking-card__gift:not(:empty) { margin-bottom: 0.85rem; }
+.xmas-ticket--block { display: flex; width: 100%; filter: drop-shadow(0 12px 16px rgba(122, 20, 28, 0.28)) drop-shadow(0 2px 3px rgba(74, 11, 17, 0.22)); }
+.xmas-ticket--block .xmas-ticket__paper { flex: 1; min-width: 0; }
+.xmas-ticket--block .xmas-ticket__text { flex: 1; padding-block: 0.7rem 0.75rem; }
+.xmas-ticket--block .xmas-ticket__label { font-size: 0.9rem; }
+.xmas-ticket--block:hover { transform: translateY(-2px); }
+.xmas-ticket--block:active { transform: translateY(0) scale(0.985); }
+.xmas-ticket--block:focus-visible { outline-color: var(--xmas-red); }
+
+/* ===== 2. INLINE BAND (homepage, after the reviews) ===== */
+.xmas-band { padding-block: clamp(3.75rem, 7vw, 6rem); }
+.xmas-band__inner { position: relative; z-index: 1; display: grid; gap: 3rem; align-items: center; }
+@media (min-width: 1024px) { .xmas-band__inner { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 4rem; } }
+.xmas-band__heading {
+  font-family: var(--xmas-display); font-style: var(--xmas-display-style); font-weight: var(--xmas-display-weight); font-synthesis: none;
+  font-size: calc(clamp(2.15rem, 4.4vw, 3.5rem) * var(--xmas-display-size) * 0.94); line-height: 1.1; letter-spacing: 0;
+  margin-top: 1.1rem; text-wrap: balance;
+  /* At this size the 500 italic's hairlines dissolve into the red: the band
+     headline runs a heavier cut, unkerned, with a soft lift off the pattern. */
+  font-weight: 600;
+  text-shadow: 0 2px 22px rgba(60, 6, 12, 0.35), 0 1px 1px rgba(60, 6, 12, 0.2);
+}
+.xmas-band__body { margin-top: 1.15rem; max-width: 33rem; color: rgba(251, 246, 236, 0.84); font-size: 1.05rem; line-height: 1.7; }
+.xmas-points {
+  display: flex; flex-wrap: wrap; gap: 0.7rem 1.6rem;
+  margin-top: 1.6rem; padding-top: 1.4rem;
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, rgba(238, 209, 150, 0.55), rgba(238, 209, 150, 0)) 1;
+}
+.xmas-points li { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--xmas-text); font-size: 0.86rem; font-weight: 600; color: var(--xmas-ivory); }
+.xmas-points .xmas-spark { color: var(--xmas-gold-light); width: 0.7rem; height: 0.7rem; }
+.xmas-band__cta { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.xmas-band__art { display: flex; justify-content: center; padding: 0.5rem 0.5rem 1rem; }
+
+/* ----- the gift: voucher card + ribbon + bow on a pine envelope ----- */
+.xmas-gift {
+  container-type: inline-size;
+  position: relative; width: min(100%, 27rem); aspect-ratio: 1.42;
+  transform: rotate(-3.5deg);
+  transition: transform 520ms var(--ease-spring);
+}
+.xmas-band__art:hover .xmas-gift { transform: rotate(-1.5deg) translateY(-4px); }
+.xmas-gift__envelope {
+  position: absolute; left: 9%; right: -3%; top: 3%; bottom: 4%;
+  border-radius: 10px; transform: rotate(7deg);
+  background:
+    linear-gradient(to bottom right, transparent 49.6%, rgba(0, 0, 0, 0.16) 50%, transparent 50.6%) left top / 50% 62% no-repeat,
+    linear-gradient(to bottom left, transparent 49.6%, rgba(0, 0, 0, 0.16) 50%, transparent 50.6%) right top / 50% 62% no-repeat,
+    linear-gradient(160deg, #285E44, var(--xmas-pine) 50%, var(--xmas-pine-dark));
+  box-shadow: 0 26px 44px -24px rgba(20, 2, 5, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.xmas-gift__card {
+  position: absolute; left: 0; right: 7%; top: 9%; bottom: 9%;
+  border-radius: 8px; overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 20% 10%, #FFFDF7, transparent 60%),
+    linear-gradient(170deg, var(--xmas-ivory), var(--xmas-paper));
+  box-shadow: 0 30px 50px -26px rgba(20, 2, 5, 0.9), 0 8px 18px -10px rgba(20, 2, 5, 0.5), inset 0 0 0 1px rgba(143, 100, 32, 0.12);
+}
+.xmas-gift__frame {
+  position: absolute; inset: 5.2cqw 5.2cqw; padding: 5cqw 5.5cqw;
+  border: 1px solid rgba(201, 151, 63, 0.7);
+  box-shadow: inset 0 0 0 2px var(--xmas-ivory), inset 0 0 0 2.6px rgba(201, 151, 63, 0.45);
+  display: flex; flex-direction: column; justify-content: center;
+}
+.xmas-gift__brand {
+  display: flex; align-items: center; gap: 1.6cqw;
+  font-family: var(--xmas-text); font-weight: 700; font-size: 2.35cqw; letter-spacing: 0.24em; text-transform: uppercase; color: var(--navy-900);
+}
+.xmas-gift__mark { width: 4.6cqw; height: auto; color: var(--xmas-gold); }
+.xmas-gift__title {
+  margin-top: 2.6cqw; max-width: 66%;
+  font-family: var(--xmas-display); font-style: var(--xmas-accent-style); font-weight: var(--xmas-accent-weight); font-synthesis: none;
+  font-size: calc(7.6cqw * var(--xmas-display-size)); line-height: 1.02; letter-spacing: var(--xmas-display-tracking); color: var(--xmas-red-dark);
+}
+.xmas-gift__line { margin-top: 2.2cqw; max-width: 58%; font-size: 2.6cqw; line-height: 1.45; color: #6B5B45; }
+.xmas-gift__for { margin-top: 3.4cqw; display: flex; align-items: baseline; gap: 1.6cqw; max-width: 58%; }
+.xmas-gift__for span { font-family: var(--xmas-display); font-style: var(--xmas-accent-style); font-weight: var(--xmas-accent-weight); font-synthesis: none; font-size: 3cqw; color: var(--xmas-gold-ink); }
+.xmas-gift__for i { flex: 1; border-bottom: 1.5px dotted rgba(143, 100, 32, 0.55); transform: translateY(-0.4cqw); }
+.xmas-gift__peak { position: absolute; right: 21%; bottom: 13%; width: 18%; height: auto; opacity: 0.95; }
+.xmas-gift__ribbon {
+  position: absolute; top: 0; bottom: 0; right: 9%; width: 6.2cqw;
+  background: linear-gradient(90deg, #7A141C 0%, #B3202A 18%, #D2404A 42%, #B3202A 64%, #8C1820 100%);
+  box-shadow: -2px 0 6px rgba(74, 11, 17, 0.22), 2px 0 6px rgba(74, 11, 17, 0.22);
+}
+.xmas-gift__bow {
+  position: absolute; right: calc(9% + 3.1cqw); top: 14%; width: 26cqw; height: auto;
+  transform: translateX(50%) rotate(4deg);
+  filter: drop-shadow(0 6px 6px rgba(74, 11, 17, 0.35));
+}
+.xmas-gift__sprig {
+  position: absolute; left: -7%; bottom: -6%; width: 38%; height: auto;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 6px 8px rgba(20, 2, 5, 0.45));
+}
+
+/* ===== 3. TOUR-PAGE CALLOUT (under Cenník) ===== */
+.xmas-callout {
+  margin-top: 1.25rem; max-width: 42rem;
+  filter: drop-shadow(0 18px 24px rgba(74, 11, 17, 0.32)) drop-shadow(0 3px 6px rgba(74, 11, 17, 0.22));
+}
+.xmas-callout__paper {
+  --cut: 4.1rem; --notch: 7px;
+  display: grid; grid-template-columns: var(--cut) minmax(0, 1fr); align-items: center; column-gap: 1.1rem; row-gap: 0.9rem;
+  padding: 1.05rem 1.15rem 1.05rem 0; border-radius: 14px;
+}
+.xmas-callout__stub {
+  grid-row: 1 / span 2; align-self: stretch; margin-block: -1.05rem;
+  display: grid; place-items: center;
+  border-right: 1.5px dashed rgba(238, 209, 150, 0.5);
+  color: var(--xmas-gold-light);
+}
+.xmas-callout__mark { width: 2.3rem; height: auto; }
+.xmas-callout__text { min-width: 0; }
+.xmas-callout__heading {
+  margin-top: 0.45rem;
+  font-family: var(--xmas-display); font-style: var(--xmas-display-style); font-weight: var(--xmas-display-weight); font-synthesis: none;
+  font-size: calc(1.32rem * var(--xmas-display-size)); line-height: 1.15; letter-spacing: var(--xmas-display-tracking);
+}
+.xmas-callout__body { font-size: 0.86rem; line-height: 1.5; color: rgba(251, 246, 236, 0.82); margin-top: 0.3rem; }
+/* Phones: the button sits under the text; wider: one row with the stub. */
+.xmas-callout__paper > .xmas-btn { grid-column: 2; justify-self: start; }
+@media (min-width: 640px) {
+  .xmas-callout__paper { grid-template-columns: var(--cut) minmax(0, 1fr) auto; }
+  .xmas-callout__stub { grid-row: auto; }
+  .xmas-callout__paper > .xmas-btn { grid-column: auto; }
+}
+
+/* ===== 4. MODAL (exit-intent pitch / voucher form / success) ===== */
+.xmas-backdrop {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+  background: rgba(30, 5, 9, 0.62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.xmas-modal {
+  position: relative; width: 100%; max-width: 31rem; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--xmas-ivory); border-radius: 22px;
+  box-shadow: 0 40px 90px -30px rgba(40, 4, 8, 0.8), 0 10px 30px -10px rgba(122, 20, 28, 0.35), inset 0 0 0 1px rgba(201, 151, 63, 0.18);
+  animation: xmas-pop 340ms var(--ease-spring);
+}
+.xmas-modal.is-form { max-width: 35rem; }
+@keyframes xmas-pop { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+.xmas-modal__head { height: 13rem; border-radius: 22px 22px 0 0; }
+.xmas-modal.is-form .xmas-modal__head { height: 8rem; }
+.xmas-modal__head .xmas-scene {
+  position: absolute; left: 50%; bottom: 0.6rem; width: 27rem; max-width: 104%; height: auto; transform: translateX(-50%);
+  /* ridges dissolve into the sky instead of stopping at the SVG's edges */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+}
+.xmas-modal.is-form .xmas-modal__head .xmas-scene { width: 15.5rem; bottom: 0.45rem; }
+/* Full-width snow drift so the ground runs edge to edge into the ivory body. */
+.xmas-ground { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 2.4rem; z-index: 2; }
+.xmas-modal.is-form .xmas-ground { height: 1.6rem; }
+.xmas-close {
+  position: absolute; top: 0.85rem; right: 0.85rem; z-index: 3;
+  width: 2.35rem; height: 2.35rem; border-radius: 999px; border: 0; cursor: pointer;
+  display: grid; place-items: center;
+  background: rgba(251, 246, 236, 0.14); color: var(--xmas-ivory);
+  box-shadow: inset 0 0 0 1px rgba(238, 209, 150, 0.25);
+  transition: transform 220ms var(--ease-spring), background-color 200ms var(--ease-smooth);
+}
+.xmas-close svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
+.xmas-close:hover { background: rgba(251, 246, 236, 0.26); transform: rotate(90deg); }
+.xmas-close:active { transform: scale(0.92); }
+.xmas-close:focus-visible { outline: 2px solid var(--xmas-gold-light); outline-offset: 2px; border-radius: 999px; }
+.xmas-modal__body { padding: 1.5rem 1.85rem 1.85rem; }
+@media (max-width: 479.98px) { .xmas-modal__body { padding: 1.3rem 1.25rem 1.5rem; } }
+.xmas-modal__title {
+  font-family: var(--xmas-display); font-style: var(--xmas-display-style); font-weight: var(--xmas-display-weight); font-synthesis: none;
+  font-size: calc(clamp(1.7rem, 5.2vw, 2.15rem) * var(--xmas-display-size)); line-height: 1.1; letter-spacing: var(--xmas-display-tracking); color: var(--navy-900);
+  margin-top: 0.7rem; text-wrap: balance;
+}
+.xmas-modal__text { margin-top: 0.75rem; color: var(--muted); font-size: 0.98rem; line-height: 1.65; }
+.xmas-modal__actions { margin-top: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.65rem; }
+
+/* Form */
+.xmas-form { margin-top: 1.35rem; display: grid; gap: 0.95rem; }
+.xmas-form__row { display: grid; gap: 0.95rem; }
+@media (min-width: 520px) { .xmas-form__row--2 { grid-template-columns: 1fr 1fr; } }
+.xmas-field label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--ink); margin-bottom: 0.35rem; }
+.xmas-input {
+  width: 100%; font: inherit; font-size: 0.95rem; color: var(--ink);
+  background: #fff; border: 1px solid rgba(122, 20, 28, 0.16); border-radius: 10px;
+  padding: 0.68rem 0.95rem;
+  box-shadow: 0 1px 0 rgba(122, 20, 28, 0.04);
+  transition: border-color 200ms var(--ease-smooth), box-shadow 200ms var(--ease-smooth);
+}
+.xmas-input:hover { border-color: rgba(122, 20, 28, 0.38); }
+.xmas-input:focus { outline: none; }
+.xmas-input:focus-visible { outline: none; border-color: var(--xmas-red); box-shadow: 0 0 0 3px rgba(165, 30, 39, 0.15); border-radius: 10px; }
+textarea.xmas-input { resize: none; }
+.xmas-form .field-error { margin-top: 0.3rem; }
+.xmas-form__banner { color: #B3261E; font-size: 0.85rem; }
+.xmas-form__foot { margin-top: 0.35rem; display: grid; gap: 0.7rem; justify-items: center; }
+.xmas-form .spinner { border-color: rgba(251, 246, 236, 0.4); border-top-color: var(--xmas-ivory); }
+
+/* Snowfall + lights inside the red surfaces. */
+.xmas-snow { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.xmas-snow i {
+  position: absolute; top: -10px; width: var(--s, 4px); height: var(--s, 4px); border-radius: 999px;
+  background: #fff; opacity: 0;
+  animation: xmas-fall var(--d, 8s) linear var(--delay, 0s) infinite;
+}
+.xmas-band .xmas-snow i { --fall: 38rem; }
+@keyframes xmas-fall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  12% { opacity: 0.7; }
+  85% { opacity: 0.45; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 12px), var(--fall, 15rem), 0); }
+}
+.xmas-scene { position: relative; z-index: 1; }
+.xmas-twinkle { animation: xmas-twinkle 2.8s ease-in-out calc(var(--i, 0) * -0.37s) infinite; }
+@keyframes xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.xmas-star-glow { animation: xmas-glow 4.5s ease-in-out infinite; }
+@keyframes xmas-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+/* ===== 5. SLIDE-IN CARD (touch devices, ~20% scroll) ===== */
+.xmas-card {
+  position: fixed; z-index: 68;
+  left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  filter: drop-shadow(0 18px 26px rgba(30, 3, 6, 0.5)) drop-shadow(0 4px 8px rgba(30, 3, 6, 0.3));
+  transform: translateY(calc(100% + 2rem)); opacity: 0;
+  transition: transform 480ms var(--ease-spring), opacity 260ms var(--ease-smooth);
+}
+.xmas-card.is-visible { transform: translateY(0); opacity: 1; }
+body.has-mobile-cta .xmas-card { bottom: calc(var(--mobile-cta-h, 4.5rem) + 0.6rem); }
+@media (min-width: 640px) { .xmas-card { left: 1.5rem; right: auto; width: 25rem; } }
+.xmas-card__paper {
+  --cut: 3.35rem; --notch: 6px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(238, 209, 150, 0.22);
+}
+.xmas-card__main { display: flex; align-items: center; gap: 0.75rem; min-width: 0; background: none; border: 0; padding: 0 0.25rem 0 0; color: inherit; text-align: left; cursor: pointer; align-self: stretch; }
+.xmas-card__main:focus-visible { outline: 2px solid var(--xmas-gold-light); outline-offset: -4px; border-radius: 12px; }
+.xmas-card__stub { flex: none; width: var(--cut); align-self: stretch; display: grid; place-items: center; border-right: 1.5px dashed rgba(238, 209, 150, 0.5); color: var(--xmas-gold-light); }
+.xmas-card__mark { width: 1.85rem; height: auto; }
+.xmas-card__text { min-width: 0; flex: 1; padding-block: 0.8rem; }
+.xmas-card__heading { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: var(--xmas-display); font-style: var(--xmas-display-style); font-weight: var(--xmas-display-weight); font-synthesis: none; font-size: 1.04rem; line-height: 1.2; }
+.xmas-card__body { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.78rem; line-height: 1.35; color: rgba(251, 246, 236, 0.8); margin-top: 0.15rem; }
+.xmas-card__cta {
+  flex: none; display: inline-flex; align-items: center; padding: 0.5rem 0.8rem; border-radius: 8px;
+  background: var(--xmas-ivory); color: var(--xmas-red-dark);
+  box-shadow: inset 0 0 0 2px var(--xmas-ivory), inset 0 0 0 2.6px rgba(201, 151, 63, 0.75);
+  font-family: var(--xmas-text); font-weight: 700; font-size: 0.78rem;
+  transition: transform 220ms var(--ease-spring);
+}
+.xmas-card__main:hover .xmas-card__cta { transform: translateX(2px); }
+.xmas-card__main:active .xmas-card__cta { transform: scale(0.96); }
+.xmas-card .xmas-close { position: static; width: 2rem; height: 2rem; margin-right: 0.55rem; }
+.xmas-card .xmas-close svg { width: 1rem; height: 1rem; }
+/* The card owns the bottom edge while it is up: tuck the WhatsApp button away. */
+body.has-xmas-card #whatsapp-fab { opacity: 0 !important; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow { display: none; }
+  .xmas-modal, .xmas-twinkle, .xmas-star-glow { animation: none; }
+  .xmas-card { transition: opacity 200ms linear; }
+  .xmas-close:hover, .xmas-ticket:hover, .xmas-band__art:hover .xmas-gift { transform: none; }
+}

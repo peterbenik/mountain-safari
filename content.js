@@ -440,23 +440,117 @@ window.MS_CONTENT = {
         quote: "[Najlepší zážitok v horách, aký sme kedy mali.]",
         name: "Andrea",
         wistiaId: "76mzm8drx9",
-        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9?text=Foto",
+        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9.webp?text=Foto",
       },
       {
         id: "t2",
         quote: "[Cítili sme sa v bezpečí od prvej minúty.]",
         name: "Marek",
         wistiaId: "9i0tnerz8t",
-        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9?text=Foto",
+        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9.webp?text=Foto",
       },
       {
         id: "t3",
         quote: "[Profesionalita a ľudský prístup zároveň.]",
         name: "Miška",
         wistiaId: "lzcq83z32w",
-        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9?text=Foto",
+        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9.webp?text=Foto",
       },
     ],
+  },
+
+  /* ===== TRUST LAYER — labels for the Google reviews UI (assets/trust.js).
+     The reviews themselves live in /reviews.js (shared by SK + PL). ===== */
+  reviewsUi: {
+    stripHeading: "Posledné recenzie",
+    seeAllLabel: "Všetky recenzie",
+    sourceSuffix: "na Google",
+    sourceLabel: "Recenzia z Google",
+    // Intl.PluralRules("sk"): one = 1, few = 2–4, many = desatinné, other = 0 a 5+
+    countForms: { one: "recenzia", few: "recenzie", many: "recenzie", other: "recenzií" },
+    ratingAria: "Hodnotenie {rating} z 5",
+    readMoreLabel: "Čítať ďalej",
+    readLessLabel: "Zobraziť menej",
+    prevLabel: "Predchádzajúce recenzie",
+    nextLabel: "Ďalšie recenzie",
+    googleProfileLabel: "Pozrieť všetky na Google",
+    photosAllLabel: "Všetky",
+    photosAllAria: "Zobraziť všetky fotky ({n})",
+    galleryAllLabel: "Všetky fotky",
+    // Under the review strip — EU Omnibus: say whether/how reviews are checked
+    // and that only a selection is shown ({rating} / {count} filled in).
+    reviewPhotoAlt: "Fotka z výstupu od {name}",
+    reviewPhotoAria: "Fotka {i} z {n} od {name} — zväčšiť",
+    disclosure: "Výber recenzií z nášho profilu na Google (recenzie nie sú overené). Hodnotenie {rating} vychádza zo všetkých {count} recenzií.",
+  },
+
+  /* ===== VIANOČNÝ POUKAZ — seasonal promo rendered by assets/voucher.js =====
+     PLACEHOLDER COPY: marketing texts in [brackets] are waiting for the client.
+     Switches:
+       enabled       master switch for every promo element on this locale.
+       backendReady  set true ONLY once the Apps Script with the voucher branch
+                     (typ: "poukaz" → own tab "Poukazy - M.Safari" in the leads sheet) is redeployed.
+                     While false the form only SIMULATES a submit, and
+                     scripts/build-site.mjs refuses to publish an enabled promo.
+       startsAt / endsAt  outside this window nothing renders, so the promo
+                     switches itself off after Christmas.
+     Exit intent (desktop) and the slide-in card (touch) each interrupt at most
+     once per `snoozeDays`, never after a voucher was ordered. */
+  voucherPromo: {
+    enabled: true,
+    // true since 3 Dec 2026: Apps Script 2026-12-03-voucher-2 is live and the
+    // "Poukazy - M.Safari" tab exists (doGet voucherSheet: true).
+    backendReady: true,
+    startsAt: "2026-11-20T00:00:00+01:00",
+    endsAt: "2026-12-24T23:59:00+01:00",
+    slideInScrollPct: 20,
+    exitMinDwellMs: 8000,
+    snoozeDays: 3,
+    eyebrow: "Vianoce 2026",
+    // Labels printed on the illustrated gift card (band artwork).
+    art: { brand: "Mountain Safari", title: "Darčekový poukaz", line: "Výstup na vrchol s horským vodcom", forLabel: "Pre" },
+    heroPill: { label: "[Vianočný darček: poukaz na výstup]" },
+    band: {
+      heading: "[Darujte zážitok, na ktorý sa nezabúda]",
+      body: "[Poukaz na výstup s licencovaným horským vodcom. Obdarovaný si termín vyberie sám, v lete aj v zime.]",
+      points: ["[Platnosť 12 mesiacov]", "[Termín podľa obdarovaného]", "[Poukaz do 24 hodín]"],
+      ctaLabel: "[Darovať poukaz]",
+    },
+    // Gift ticket in the desktop booking card on tour pages (under "Rezervovať výstup").
+    sidebarCta: { label: "[Darovať výstup ako poukaz]" },
+    tourCallout: {
+      heading: "[Darujte tento výstup na Vianoce]",
+      body: "[Poukaz na {tour}. Obdarovaný si termín vyberie sám.]",
+      ctaLabel: "[Chcem poukaz]",
+    },
+    popup: {
+      heading: "[Ešte hľadáte vianočný darček?]",
+      body: "[Darujte výstup na Gerlach, Lomnický štít či Mont Blanc s horským vodcom. Poukaz vám pošleme do 24 hodín.]",
+      ctaLabel: "[Chcem darovať poukaz]",
+      dismissLabel: "Nie, ďakujem",
+    },
+    slideIn: {
+      heading: "[Vianočný poukaz na výstup]",
+      body: "[Darček, na ktorý sa nezabúda]",
+      ctaLabel: "[Pozrieť]",
+    },
+    form: {
+      title: "[Vianočný poukaz]",
+      intro: "[Napíšte nám, pre koho a na aký výstup poukaz chcete. Ozveme sa do 24 hodín s platbou a poukazom.]",
+      fields: {
+        name: { label: "Vaše meno a priezvisko", placeholder: "Ján Mandúch" },
+        email: { label: "E-mail", placeholder: "jan@gmail.com" },
+        phone: { label: "Telefón", placeholder: "+421 888 888 888" },
+        voucher: { label: "Poukaz na", placeholderOption: "Vyberte výstup" },
+        people: { label: "Pre koľko osôb", placeholderOption: "Vyberte počet" },
+        recipient: { label: "Pre koho je poukaz", placeholder: "Meno obdarovaného (nepovinné)" },
+        message: { label: "Venovanie alebo poznámka", placeholder: "Text venovania alebo otázky…" },
+      },
+      submitLabel: "Odoslať dopyt na poukaz",
+      submitLoadingLabel: "Odosielam…",
+      errorMessage: "Niečo sa pokazilo. Skúste to prosím znova, alebo nám napíšte na WhatsApp.",
+    },
+    closeLabel: "Zavrieť",
   },
 
   gallerySection: {
@@ -465,6 +559,9 @@ window.MS_CONTENT = {
     bgImage: "brand_assets/Background.webp",
     bgImageAlt: "",
     ctaLabel: "Rezervovať",
+    // The grid shows the first 6; the 6th tile opens the lightbox on all of them.
+    // PLACEHOLDER slots 7+ (placehold.co) wait for the client's guide-with-client
+    // photos and are only rendered on localhost (assets/trust.js visibleImages).
     images: [
       { src: "brand_assets/Gallery 1.webp", alt: "[Fotografia z výstupu 1]" },
       { src: "brand_assets/Gallery2.webp", alt: "[Fotografia z výstupu 2]" },
@@ -472,6 +569,15 @@ window.MS_CONTENT = {
       { src: "brand_assets/Gallery4.webp", alt: "[Fotografia z výstupu 4]" },
       { src: "brand_assets/gallery5.webp", alt: "[Fotografia z výstupu 5]" },
       { src: "brand_assets/Gallery6.webp", alt: "[Fotografia z výstupu 6]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+7", alt: "[Horský vodca s klientmi 7]" },
+      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Vodca+s+klientmi+8", alt: "[Horský vodca s klientmi 8]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+9", alt: "[Horský vodca s klientmi 9]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+10", alt: "[Horský vodca s klientmi 10]" },
+      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Vodca+s+klientmi+11", alt: "[Horský vodca s klientmi 11]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+12", alt: "[Horský vodca s klientmi 12]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+13", alt: "[Horský vodca s klientmi 13]" },
+      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Vodca+s+klientmi+14", alt: "[Horský vodca s klientmi 14]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+15", alt: "[Horský vodca s klientmi 15]" },
     ],
   },
 
@@ -782,6 +888,8 @@ window.MS_CONTENT = {
     meetingDisclaimerTitle: "Dôležité: dochvíľnosť",
     meetingDisclaimer: "Na miesto stretnutia príďte, prosím, presne v dohodnutom čase. Výstup je časovo aj poveternostne náročný a už aj malé meškanie môže ohroziť bezpečnosť, správne načasovanie túry alebo úplne znemožniť jej uskutočnenie.",
     galleryHeading: "Galéria",
+    reviewsHeading: "Recenzie klientov",
+    videosHeading: "Videorecenzie",
     policiesHeading: "Podmienky a storno",
     faqHeading: "Časté otázky",
     relatedHeading: "Ďalšie výstupy, ktoré by vás mohli zaujať",
@@ -790,6 +898,7 @@ window.MS_CONTENT = {
     durationLabel: "Trvanie",
     difficultyLabel: "Náročnosť",
     guideRatioLabel: "Pomer vodcu",
+    altitudeLabel: "Výška",
     meetingLabel: "Nástup",
     priceFromLabel: "od",
     priceOnRequestLabel: "Cena na vyžiadanie",
@@ -813,13 +922,22 @@ window.MS_CONTENT = {
       "Ochota rešpektovať pokyny horského vodcu",
       "Vhodné oblečenie a obuv do hôr (výstroj vieme zapožičať)",
     ],
+    // Fallback photo mosaic for tours without their own `gallery: [...]`.
+    // PLACEHOLDER (placehold.co) — rendered on localhost only, so a tour page
+    // shows no mosaic live until the client's photos for that peak arrive.
     gallery: [
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+1", alt: "Placeholder fotografia z výstupu" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+2", alt: "Placeholder fotografia z výstupu" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+3", alt: "Placeholder fotografia z výstupu" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+4", alt: "Placeholder fotografia z výstupu" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+5", alt: "Placeholder fotografia z výstupu" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+6", alt: "Placeholder fotografia z výstupu" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Vodca+s+klientmi+1", alt: "[Horský vodca s klientmi na výstupe 1]" },
+      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+2", alt: "[Horský vodca s klientmi na výstupe 2]" },
+      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+3", alt: "[Horský vodca s klientmi na výstupe 3]" },
+      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+4", alt: "[Horský vodca s klientmi na výstupe 4]" },
+      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+5", alt: "[Horský vodca s klientmi na výstupe 5]" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+6", alt: "[Horský vodca s klientmi na výstupe 6]" },
+      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Foto+7", alt: "[Horský vodca s klientmi na výstupe 7]" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+8", alt: "[Horský vodca s klientmi na výstupe 8]" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+9", alt: "[Horský vodca s klientmi na výstupe 9]" },
+      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Foto+10", alt: "[Horský vodca s klientmi na výstupe 10]" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+11", alt: "[Horský vodca s klientmi na výstupe 11]" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+12", alt: "[Horský vodca s klientmi na výstupe 12]" },
     ],
     policies: [
       { title: "Počasie a bezpečnosť", body: "O konečnom termíne a realizácii rozhoduje horský vodca podľa aktuálnych podmienok. Pri nevhodnom počasí hľadáme náhradný termín. Vaša bezpečnosť je prednejšia než vrchol." },

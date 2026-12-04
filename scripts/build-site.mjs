@@ -12,7 +12,8 @@
    Run after build-tour-pages.mjs:
      node scripts/build-tour-pages.mjs && node scripts/build-site.mjs
    ========================================================================== */
-import { rmSync, mkdirSync, cpSync, existsSync, readdirSync, statSync } from 'fs';
+import { rmSync, mkdirSync, cpSync, existsSync, readdirSync, statSync, readFileSync, writeFileSync } from 'fs';
+import vm from 'vm';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -29,6 +30,7 @@ const PUBLISH = [
   'impressum.html',
   'main.js',
   'content.js',
+  'reviews.js',
   'robots.txt',
   'sitemap.xml',
   'favicon.svg',
@@ -68,6 +70,47 @@ for (const banned of FORBIDDEN) {
 // dist/pl must not carry the PL source content file under its build name.
 const plSrc = join(dist, 'pl', 'content.pl.js');
 if (existsSync(plSrc)) throw new Error('REFUSING TO PUBLISH: pl/content.pl.js in dist/');
+
+// Evaluate a browser data file (window.X = {...}) in a sandbox and return window.
+function loadBrowserData(file) {
+  const sandbox = { window: {} };
+  vm.runInNewContext(readFileSync(join(root, file), 'utf8'), sandbox, { filename: file });
+  return sandbox.window;
+}
+
+// ---- Google reviews: sample data must never go live --------------------------
+// reviews.js holds invented placeholder reviews until the client's Google
+// Takeout export is imported. Publishing fake consumer reviews is an unfair
+// commercial practice (EU Omnibus directive), so while `placeholder: true` the
+// deployed file is an EMPTY list — every review component then renders nothing
+// (assets/trust.js), while the rest of the site still ships normally.
+const reviews = loadBrowserData('reviews.js').MS_REVIEWS || {};
+if (reviews.placeholder) {
+  writeFileSync(join(dist, 'reviews.js'),
+    '/* Placeholder reviews withheld from the live build (scripts/build-site.mjs). */\n' +
+    'window.MS_REVIEWS = { placeholder: true, items: [] };\n');
+  console.log('⚠ reviews.js is still PLACEHOLDER data — published an empty review list (no rating chip / strip / review grid live).');
+}
+
+// ---- Christmas voucher promo: never ship a form without its backend ----------
+// With backendReady:false the voucher form only SIMULATES a submit, so an
+// enabled promo going live would silently drop every voucher order. And the
+// live Apps Script must already contain the `typ: "poukaz"` branch, or orders
+// land in the booking sheet with the pre-tour gear e-mail.
+for (const file of ['content.js', 'content.pl.js']) {
+  const promo = (loadBrowserData(file).MS_CONTENT || {}).voucherPromo;
+  if (promo && promo.enabled && !promo.backendReady) {
+    throw new Error(`REFUSING TO PUBLISH: ${file} voucherPromo is enabled but backendReady is false. ` +
+      'Redeploy the Apps Script with the voucher branch first (then set backendReady: true), or set enabled: false.');
+  }
+  // Marketing copy still waiting for the client is written as "[…]"; an enabled
+  // promo must not reach the live site with those placeholders on show.
+  const placeholders = promo && promo.enabled ? JSON.stringify(promo).match(/"\[[^"\]]*\]"/g) : null;
+  if (placeholders) {
+    throw new Error(`REFUSING TO PUBLISH: ${file} voucherPromo still has ${placeholders.length} [placeholder] text(s), e.g. ${placeholders[0]}. ` +
+      'Replace them with the client\'s copy, or set enabled: false.');
+  }
+}
 
 function walk(dir) {
   let files = 0, bytes = 0;

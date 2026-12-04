@@ -436,23 +436,105 @@ window.MS_CONTENT = {
         quote: "[Najlepsze przeżycie w górach, jakie kiedykolwiek mieliśmy.]",
         name: "Andrea",
         wistiaId: "76mzm8drx9",
-        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9?text=Foto",
+        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9.webp?text=Foto",
       },
       {
         id: "t2",
         quote: "[Czuliśmy się bezpiecznie od pierwszej minuty.]",
         name: "Marek",
         wistiaId: "9i0tnerz8t",
-        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9?text=Foto",
+        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9.webp?text=Foto",
       },
       {
         id: "t3",
         quote: "[Profesjonalizm i ludzkie podejście jednocześnie.]",
         name: "Miška",
         wistiaId: "lzcq83z32w",
-        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9?text=Foto",
+        avatarImage: "https://placehold.co/120x120/1a2234/7b96c9.webp?text=Foto",
       },
     ],
+  },
+
+  /* ===== TRUST LAYER — labels for the Google reviews UI (assets/trust.js).
+     Reviews live in /reviews.js and stay in their original language. ===== */
+  reviewsUi: {
+    stripHeading: "Najnowsze opinie",
+    seeAllLabel: "Wszystkie opinie",
+    sourceSuffix: "w Google",
+    sourceLabel: "Opinia z Google",
+    // Intl.PluralRules("pl"): one = 1, few = 2–4 (22–24…), many = 0, 5–21…, other = ułamki
+    countForms: { one: "opinia", few: "opinie", many: "opinii", other: "opinii" },
+    ratingAria: "Ocena {rating} na 5",
+    readMoreLabel: "Czytaj dalej",
+    readLessLabel: "Pokaż mniej",
+    prevLabel: "Poprzednie opinie",
+    nextLabel: "Następne opinie",
+    googleProfileLabel: "Zobacz wszystkie w Google",
+    photosAllLabel: "Wszystkie",
+    photosAllAria: "Pokaż wszystkie zdjęcia ({n})",
+    galleryAllLabel: "Wszystkie zdjęcia",
+    // Under the review strip — EU Omnibus: say whether/how reviews are checked
+    // and that only a selection is shown ({rating} / {count} filled in).
+    reviewPhotoAlt: "Zdjęcie z wejścia od {name}",
+    reviewPhotoAria: "Zdjęcie {i} z {n} od {name} — powiększ",
+    disclosure: "Wybór opinii z naszego profilu Google (opinie nie są weryfikowane). Ocena {rating} opiera się na wszystkich {count} opiniach.",
+  },
+
+  /* ===== VOUCHER PROMO — mirrors content.js keys. Disabled for PL: the voucher
+     sheet and confirmation e-mails are Slovak-only for now. Draft translation. ===== */
+  voucherPromo: {
+    enabled: false,
+    backendReady: false,
+    startsAt: "2026-11-20T00:00:00+01:00",
+    endsAt: "2026-12-24T23:59:00+01:00",
+    slideInScrollPct: 20,
+    exitMinDwellMs: 8000,
+    snoozeDays: 3,
+    eyebrow: "Boże Narodzenie 2026",
+    // Labels printed on the illustrated gift card (band artwork).
+    art: { brand: "Mountain Safari", title: "Bon podarunkowy", line: "Wejście na szczyt z przewodnikiem górskim", forLabel: "Dla" },
+    heroPill: { label: "[Prezent na święta: voucher na wejście]" },
+    band: {
+      heading: "[Podaruj przeżycie, którego się nie zapomina]",
+      body: "[Voucher na wejście z licencjonowanym przewodnikiem wysokogórskim. Obdarowany sam wybiera termin, latem i zimą.]",
+      points: ["[Ważny 12 miesięcy]", "[Termin według obdarowanego]", "[Voucher w ciągu 24 godzin]"],
+      ctaLabel: "[Podaruj voucher]",
+    },
+    // Gift ticket in the desktop booking card on tour pages (under "Rezervovať výstup").
+    sidebarCta: { label: "[Podaruj to wejście jako voucher]" },
+    tourCallout: {
+      heading: "[Podaruj to wejście na święta]",
+      body: "[Voucher na {tour}. Obdarowany sam wybiera termin.]",
+      ctaLabel: "[Chcę voucher]",
+    },
+    popup: {
+      heading: "[Wciąż szukasz prezentu na święta?]",
+      body: "[Podaruj wejście na Gerlach, Łomnicę czy Mont Blanc z przewodnikiem. Voucher wyślemy w ciągu 24 godzin.]",
+      ctaLabel: "[Chcę podarować voucher]",
+      dismissLabel: "Nie, dziękuję",
+    },
+    slideIn: {
+      heading: "[Świąteczny voucher na wejście]",
+      body: "[Prezent, którego się nie zapomina]",
+      ctaLabel: "[Zobacz]",
+    },
+    form: {
+      title: "[Świąteczny voucher]",
+      intro: "[Napisz nam, dla kogo i na jakie wejście ma być voucher. Odezwiemy się w ciągu 24 godzin z płatnością i voucherem.]",
+      fields: {
+        name: { label: "Twoje imię i nazwisko", placeholder: "Jan Kowalski" },
+        email: { label: "E-mail", placeholder: "jan@gmail.com" },
+        phone: { label: "Telefon", placeholder: "+48 888 888 888" },
+        voucher: { label: "Voucher na", placeholderOption: "Wybierz wejście" },
+        people: { label: "Dla ilu osób", placeholderOption: "Wybierz liczbę" },
+        recipient: { label: "Dla kogo jest voucher", placeholder: "Imię obdarowanego (opcjonalnie)" },
+        message: { label: "Dedykacja lub uwagi", placeholder: "Tekst dedykacji lub pytania…" },
+      },
+      submitLabel: "Wyślij zapytanie o voucher",
+      submitLoadingLabel: "Wysyłanie…",
+      errorMessage: "Coś poszło nie tak. Spróbuj proszę ponownie albo napisz do nas na WhatsApp.",
+    },
+    closeLabel: "Zamknij",
   },
 
   gallerySection: {
@@ -461,6 +543,7 @@ window.MS_CONTENT = {
     bgImage: "brand_assets/Background.webp",
     bgImageAlt: "",
     ctaLabel: "Zarezerwuj",
+    // PLACEHOLDER slots 7+ (placehold.co) — rendered on localhost only.
     images: [
       { src: "brand_assets/Gallery 1.webp", alt: "[Fotografia z wyprawy 1]" },
       { src: "brand_assets/Gallery2.webp", alt: "[Fotografia z wyprawy 2]" },
@@ -468,6 +551,15 @@ window.MS_CONTENT = {
       { src: "brand_assets/Gallery4.webp", alt: "[Fotografia z wyprawy 4]" },
       { src: "brand_assets/gallery5.webp", alt: "[Fotografia z wyprawy 5]" },
       { src: "brand_assets/Gallery6.webp", alt: "[Fotografia z wyprawy 6]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+7", alt: "[Przewodnik z klientami 7]" },
+      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Vodca+s+klientmi+8", alt: "[Przewodnik z klientami 8]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+9", alt: "[Przewodnik z klientami 9]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+10", alt: "[Przewodnik z klientami 10]" },
+      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Vodca+s+klientmi+11", alt: "[Przewodnik z klientami 11]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+12", alt: "[Przewodnik z klientami 12]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+13", alt: "[Przewodnik z klientami 13]" },
+      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Vodca+s+klientmi+14", alt: "[Przewodnik z klientami 14]" },
+      { src: "https://placehold.co/1200x900/1a2234/7b96c9.webp?text=Vodca+s+klientmi+15", alt: "[Przewodnik z klientami 15]" },
     ],
   },
 
@@ -760,6 +852,8 @@ window.MS_CONTENT = {
     meetingDisclaimerTitle: "Ważne: punktualność",
     meetingDisclaimer: "Na miejsce spotkania przyjdź proszę dokładnie o umówionej godzinie. Wejście jest wymagające czasowo i pogodowo, nawet małe spóźnienie może zagrozić bezpieczeństwu, właściwemu rozplanowaniu wyprawy albo całkowicie uniemożliwić jej realizację.",
     galleryHeading: "Galeria",
+    reviewsHeading: "Opinie klientów",
+    videosHeading: "Opinie wideo",
     policiesHeading: "Warunki i anulowanie",
     faqHeading: "Częste pytania",
     relatedHeading: "Inne wejścia, które mogą Cię zainteresować",
@@ -768,6 +862,7 @@ window.MS_CONTENT = {
     durationLabel: "Czas trwania",
     difficultyLabel: "Trudność",
     guideRatioLabel: "Osób na przewodnika",
+    altitudeLabel: "Wysokość",
     meetingLabel: "Start",
     priceFromLabel: "od",
     priceOnRequestLabel: "Cena na zapytanie",
@@ -789,13 +884,20 @@ window.MS_CONTENT = {
       "Gotowość do stosowania się do poleceń przewodnika",
       "Odpowiednia odzież i buty w góry (sprzęt możemy wypożyczyć)",
     ],
+    // PLACEHOLDER (placehold.co) — rendered on localhost only.
     gallery: [
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+1", alt: "Placeholder fotografia z wyprawy" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+2", alt: "Placeholder fotografia z wyprawy" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+3", alt: "Placeholder fotografia z wyprawy" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+4", alt: "Placeholder fotografia z wyprawy" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+5", alt: "Placeholder fotografia z wyprawy" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9?text=Foto+6", alt: "Placeholder fotografia z wyprawy" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Vodca+s+klientmi+1", alt: "[Przewodnik z klientami na wejściu 1]" },
+      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+2", alt: "[Przewodnik z klientami na wejściu 2]" },
+      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+3", alt: "[Przewodnik z klientami na wejściu 3]" },
+      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+4", alt: "[Przewodnik z klientami na wejściu 4]" },
+      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+5", alt: "[Przewodnik z klientami na wejściu 5]" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+6", alt: "[Przewodnik z klientami na wejściu 6]" },
+      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Foto+7", alt: "[Przewodnik z klientami na wejściu 7]" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+8", alt: "[Przewodnik z klientami na wejściu 8]" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+9", alt: "[Przewodnik z klientami na wejściu 9]" },
+      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Foto+10", alt: "[Przewodnik z klientami na wejściu 10]" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+11", alt: "[Przewodnik z klientami na wejściu 11]" },
+      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+12", alt: "[Przewodnik z klientami na wejściu 12]" },
     ],
     policies: [
       { title: "Pogoda i bezpieczeństwo", body: "O ostatecznym terminie i realizacji decyduje przewodnik wysokogórski na podstawie aktualnych warunków. Przy niesprzyjającej pogodzie szukamy terminu zastępczego. Twoje bezpieczeństwo jest ważniejsze niż szczyt." },
