@@ -2,7 +2,7 @@
    assets/trust.js — shared "trust layer" UI for the homepage (main.js) and the
    tour pages (assets/tour.js):
      • Google rating chip           ratingChip()
-     • "Posledné recenzie" strip    reviewStrip()
+     • "Čo sa o nás hovorí?" strip    reviewStrip()
      • "4,9" rating headline        ratingSummary()  (next to the video testimonials)
      • review photos                thumbnails on a card → window.MSLightbox (main.js / tour.js)
      • Wistia video testimonials    videoCard() / initWistiaLazyLoad()
@@ -157,7 +157,7 @@
       </article>`;
   }
 
-  /* ----- "Posledné recenzie" strip ----- */
+  /* ----- "Čo sa o nás hovorí?" strip ----- */
   function reviewStrip(opts = {}) {
     const r = data();
     const items = (opts.items || newest()).slice(0, opts.limit || 10);

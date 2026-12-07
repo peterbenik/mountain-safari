@@ -414,7 +414,7 @@
   }
 
   /* ===== 6. RENDER: REVIEWS — Wistia videos + Google reviews (assets/trust.js) =====
-     Hero rating chip → "Posledné recenzie" strip under the hero → videos and the
+     Hero rating chip → "Čo sa o nás hovorí?" strip under the hero → videos and the
      review grid in #testimonials (right after the guides intro). Every review
      piece renders nothing when there are no (publishable) reviews, and the
      strip section stays hidden. Wistia loads only on approach: the player

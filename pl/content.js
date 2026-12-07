@@ -458,7 +458,7 @@ window.MS_CONTENT = {
   /* ===== TRUST LAYER — labels for the Google reviews UI (assets/trust.js).
      Reviews live in /reviews.js and stay in their original language. ===== */
   reviewsUi: {
-    stripHeading: "Najnowsze opinie",
+    stripHeading: "Co się o nas mówi?",
     seeAllLabel: "Wszystkie opinie",
     sourceSuffix: "w Google",
     sourceLabel: "Opinia z Google",
@@ -884,20 +884,20 @@ window.MS_CONTENT = {
       "Gotowość do stosowania się do poleceń przewodnika",
       "Odpowiednia odzież i buty w góry (sprzęt możemy wypożyczyć)",
     ],
-    // PLACEHOLDER (placehold.co) — rendered on localhost only.
+    // Fallback photo mosaic (for now the homepage gallery photos).
     gallery: [
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Vodca+s+klientmi+1", alt: "[Przewodnik z klientami na wejściu 1]" },
-      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+2", alt: "[Przewodnik z klientami na wejściu 2]" },
-      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+3", alt: "[Przewodnik z klientami na wejściu 3]" },
-      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+4", alt: "[Przewodnik z klientami na wejściu 4]" },
-      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+5", alt: "[Przewodnik z klientami na wejściu 5]" },
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+6", alt: "[Przewodnik z klientami na wejściu 6]" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Foto+7", alt: "[Przewodnik z klientami na wejściu 7]" },
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+8", alt: "[Przewodnik z klientami na wejściu 8]" },
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+9", alt: "[Przewodnik z klientami na wejściu 9]" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Foto+10", alt: "[Przewodnik z klientami na wejściu 10]" },
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+11", alt: "[Przewodnik z klientami na wejściu 11]" },
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+12", alt: "[Przewodnik z klientami na wejściu 12]" },
+      { src: "brand_assets/gallery trust.webp", alt: "Grupa klientów z przewodnikami na ośnieżonym szczycie w Alpach" },
+      { src: "brand_assets/gallery trust 3.webp", alt: "Przewodnik z klientką na szczycie w Tatrach Wysokich" },
+      { src: "brand_assets/gallery trust4.webp", alt: "Przewodnik z klientami na szczycie Łomnicy" },
+      { src: "brand_assets/gallery trust2.webp", alt: "Przewodnik z dwoma klientami na szczycie" },
+      { src: "brand_assets/gallery trust5.webp", alt: "Klienci z przewodnikiem w tatrzańskiej dolinie przed wejściem" },
+      { src: "brand_assets/gallery5.webp", alt: "Przewodnik wysokogórski z liną prowadzi klientów przez śnieżny żleb" },
+      { src: "brand_assets/gallery7.webp", alt: "Przewodnik asekuruje klientkę na skalnym odcinku w Tatrach Wysokich" },
+      { src: "brand_assets/Gallery6.webp", alt: "Przewodnik z klientem podczas przerwy na wejściu" },
+      { src: "brand_assets/Gallery 1.webp", alt: "Grupa z przewodnikiem wchodzi po zaśnieżonym stoku" },
+      { src: "brand_assets/Gallery4.webp", alt: "Wspinaczka granią w Tatrach Wysokich" },
+      { src: "brand_assets/GALLERY3.webp", alt: "Klient na zaśnieżonej grani szczytowej nad chmurami" },
+      { src: "brand_assets/Gallery2.webp", alt: "Podejście na skiturach pod skalnym szczytem" },
     ],
     policies: [
       { title: "Pogoda i bezpieczeństwo", body: "O ostatecznym terminie i realizacji decyduje przewodnik wysokogórski na podstawie aktualnych warunków. Przy niesprzyjającej pogodzie szukamy terminu zastępczego. Twoje bezpieczeństwo jest ważniejsze niż szczyt." },

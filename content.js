@@ -462,7 +462,7 @@ window.MS_CONTENT = {
   /* ===== TRUST LAYER — labels for the Google reviews UI (assets/trust.js).
      The reviews themselves live in /reviews.js (shared by SK + PL). ===== */
   reviewsUi: {
-    stripHeading: "Posledné recenzie",
+    stripHeading: "Čo sa o nás hovorí?",
     seeAllLabel: "Všetky recenzie",
     sourceSuffix: "na Google",
     sourceLabel: "Recenzia z Google",
@@ -923,21 +923,22 @@ window.MS_CONTENT = {
       "Vhodné oblečenie a obuv do hôr (výstroj vieme zapožičať)",
     ],
     // Fallback photo mosaic for tours without their own `gallery: [...]`.
-    // PLACEHOLDER (placehold.co) — rendered on localhost only, so a tour page
-    // shows no mosaic live until the client's photos for that peak arrive.
+    // For now the homepage gallery + one review photo, guide-with-clients shots
+    // first (client, 4 Dec) — swap for per-peak
+    // guide-with-client photos when they arrive.
     gallery: [
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Vodca+s+klientmi+1", alt: "[Horský vodca s klientmi na výstupe 1]" },
-      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+2", alt: "[Horský vodca s klientmi na výstupe 2]" },
-      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+3", alt: "[Horský vodca s klientmi na výstupe 3]" },
-      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+4", alt: "[Horský vodca s klientmi na výstupe 4]" },
-      { src: "https://placehold.co/900x900/1a2234/7b96c9.webp?text=Foto+5", alt: "[Horský vodca s klientmi na výstupe 5]" },
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+6", alt: "[Horský vodca s klientmi na výstupe 6]" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Foto+7", alt: "[Horský vodca s klientmi na výstupe 7]" },
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+8", alt: "[Horský vodca s klientmi na výstupe 8]" },
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+9", alt: "[Horský vodca s klientmi na výstupe 9]" },
-      { src: "https://placehold.co/900x1200/1a2234/7b96c9.webp?text=Foto+10", alt: "[Horský vodca s klientmi na výstupe 10]" },
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+11", alt: "[Horský vodca s klientmi na výstupe 11]" },
-      { src: "https://placehold.co/1200x800/1a2234/7b96c9.webp?text=Foto+12", alt: "[Horský vodca s klientmi na výstupe 12]" },
+      { src: "brand_assets/gallery trust.webp", alt: "Skupina klientov s horskými vodcami na zasneženom vrchole v Alpách" },
+      { src: "brand_assets/gallery trust 3.webp", alt: "Horský vodca s klientkou na vrchole vo Vysokých Tatrách" },
+      { src: "brand_assets/gallery trust4.webp", alt: "Horský vodca s klientmi na vrchole Lomnického štítu" },
+      { src: "brand_assets/gallery trust2.webp", alt: "Horský vodca s dvoma klientmi na vrchole" },
+      { src: "brand_assets/gallery trust5.webp", alt: "Klienti s horským vodcom v tatranskej doline pred výstupom" },
+      { src: "brand_assets/gallery5.webp", alt: "Horský vodca s lanom vedie klientov cez snehový žľab" },
+      { src: "brand_assets/gallery7.webp", alt: "Horský vodca istí klientku na skalnom úseku vo Vysokých Tatrách" },
+      { src: "brand_assets/Gallery6.webp", alt: "Horský vodca s klientom pri prestávke na výstupe" },
+      { src: "brand_assets/Gallery 1.webp", alt: "Skupina s horským vodcom stúpa po zasneženom svahu" },
+      { src: "brand_assets/Gallery4.webp", alt: "Lezenie po skalnom hrebeni vo Vysokých Tatrách" },
+      { src: "brand_assets/GALLERY3.webp", alt: "Klient na zasneženom vrcholovom hrebeni nad oblakmi" },
+      { src: "brand_assets/Gallery2.webp", alt: "Výstup na skialpoch pod skalným vrcholom" },
     ],
     policies: [
       { title: "Počasie a bezpečnosť", body: "O konečnom termíne a realizácii rozhoduje horský vodca podľa aktuálnych podmienok. Pri nevhodnom počasí hľadáme náhradný termín. Vaša bezpečnosť je prednejšia než vrchol." },
