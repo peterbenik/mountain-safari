@@ -32,6 +32,8 @@ window.MS_CONTENT = {
       { label: "Galeria", href: "#gallery" },
       { label: "FAQ", href: "#faq" },
     ],
+    // Footer link to /pl/bon-podarunkowy — restore when voucherPromo is enabled:
+    // footerExtra: [{ label: "Bon podarunkowy", href: "/pl/bon-podarunkowy" }],
     ctaLabel: "Zarezerwuj",
     phone: "+421903624085",
     phoneDisplay: "+421 903 624 085",
@@ -480,61 +482,163 @@ window.MS_CONTENT = {
     disclosure: "Wybór opinii z naszego profilu Google (opinie nie są weryfikowane). Ocena {rating} opiera się na wszystkich {count} opiniach.",
   },
 
-  /* ===== VOUCHER PROMO — mirrors content.js keys. Disabled for PL: the voucher
-     sheet and confirmation e-mails are Slovak-only for now. Draft translation. ===== */
+  /* ===== VOUCHER PROMO — mirrors content.js keys (draft Polish, 13 Dec 2026;
+     needs native review like the rest of /pl/). Orders go to the same Apps Script
+     and "Poukazy" tab; the customer e-mail is sent in Polish (jazyk: "pl"). ===== */
   voucherPromo: {
+    // OFF until a native speaker reviews the Polish copy (client, 13 Dec 2026).
+    // Off also means no /pl/bon-podarunkowy page and no PL footer link.
     enabled: false,
-    backendReady: false,
+    backendReady: true,
     startsAt: "2026-11-20T00:00:00+01:00",
-    endsAt: "2026-12-24T23:59:00+01:00",
+    endsAt: "2026-12-30T23:59:00+01:00",
     slideInScrollPct: 20,
     exitMinDwellMs: 8000,
     snoozeDays: 3,
     eyebrow: "Boże Narodzenie 2026",
     // Labels printed on the illustrated gift card (band artwork).
     art: { brand: "Mountain Safari", title: "Bon podarunkowy", line: "Wejście na szczyt z przewodnikiem górskim", forLabel: "Dla" },
-    heroPill: { label: "[Prezent na święta: voucher na wejście]" },
+    heroPill: { label: "Podaruj wejście z przewodnikiem" },
     band: {
-      heading: "[Podaruj przeżycie, którego się nie zapomina]",
-      body: "[Voucher na wejście z licencjonowanym przewodnikiem wysokogórskim. Obdarowany sam wybiera termin, latem i zimą.]",
-      points: ["[Ważny 12 miesięcy]", "[Termin według obdarowanego]", "[Voucher w ciągu 24 godzin]"],
-      ctaLabel: "[Podaruj voucher]",
+      heading: "Obdaruj bliską osobę magicznym przeżyciem w górach, którego nie zapomni!",
+      body: "Bon na wejście z licencjonowanym przewodnikiem wysokogórskim. Obdarowany sam wybiera termin, latem i zimą.",
+      points: ["Przewodnik z licencją IVBV/UIAGM/IFMGA", "Termin wybiera obdarowany", "Bon w PDF na e-mail"],
+      ctaLabel: "Chcę podarować przeżycie",
     },
-    // Gift ticket in the desktop booking card on tour pages (under "Rezervovať výstup").
-    sidebarCta: { label: "[Podaruj to wejście jako voucher]" },
+    // Secondary link from the band / tour callouts to the dedicated page.
+    pageUrl: "/pl/bon-podarunkowy",
+    pageLinkLabel: "Jak to działa",
+    // Gift ticket in the desktop booking card on tour pages (under "Zarezerwuj").
+    sidebarCta: { label: "Podaruj to wejście jako bon" },
     tourCallout: {
-      heading: "[Podaruj to wejście na święta]",
-      body: "[Voucher na {tour}. Obdarowany sam wybiera termin.]",
-      ctaLabel: "[Chcę voucher]",
+      heading: "Podaruj to wejście na święta",
+      body: "Bon na {tour} z licencjonowanym przewodnikiem wysokogórskim. Obdarowany sam wybiera termin.",
+      ctaLabel: "Chcę podarować przeżycie",
     },
     popup: {
-      heading: "[Wciąż szukasz prezentu na święta?]",
-      body: "[Podaruj wejście na Gerlach, Łomnicę czy Mont Blanc z przewodnikiem. Voucher wyślemy w ciągu 24 godzin.]",
-      ctaLabel: "[Chcę podarować voucher]",
+      heading: "Wciąż szukasz prezentu na święta?",
+      body: "Obdaruj bliską osobę magicznym przeżyciem w górach, którego nie zapomni! Wejście na Gierlach, Łomnicę czy Mont Blanc z licencjonowanym przewodnikiem.",
+      ctaLabel: "Chcę podarować przeżycie",
       dismissLabel: "Nie, dziękuję",
     },
     slideIn: {
-      heading: "[Świąteczny voucher na wejście]",
-      body: "[Prezent, którego się nie zapomina]",
-      ctaLabel: "[Zobacz]",
+      heading: "Bon podarunkowy na wejście",
+      body: "Przeżycie w górach, którego nie zapomni",
+      ctaLabel: "Zobacz",
     },
     form: {
-      title: "[Świąteczny voucher]",
-      intro: "[Napisz nam, dla kogo i na jakie wejście ma być voucher. Odezwiemy się w ciągu 24 godzin z płatnością i voucherem.]",
+      title: "Bon podarunkowy",
+      intro: "Napisz nam, dla kogo i na jakie wejście ma być bon. Na razie nic nie płacisz: w ciągu 24 godzin odezwiemy się, ustalimy płatność i wyślemy bon w PDF.",
       fields: {
         name: { label: "Twoje imię i nazwisko", placeholder: "Jan Kowalski" },
         email: { label: "E-mail", placeholder: "jan@gmail.com" },
         phone: { label: "Telefon", placeholder: "+48 888 888 888" },
-        voucher: { label: "Voucher na", placeholderOption: "Wybierz wejście" },
+        voucher: { label: "Bon na", placeholderOption: "Wybierz wejście" },
         people: { label: "Dla ilu osób", placeholderOption: "Wybierz liczbę" },
-        recipient: { label: "Dla kogo jest voucher", placeholder: "Imię obdarowanego (opcjonalnie)" },
+        recipient: { label: "Dla kogo jest bon", placeholder: "Imię obdarowanego (opcjonalnie)" },
         message: { label: "Dedykacja lub uwagi", placeholder: "Tekst dedykacji lub pytania…" },
       },
-      submitLabel: "Wyślij zapytanie o voucher",
+      // Price box under "Bon na / Dla ilu osób", from each tour's price rows.
+      price: {
+        label: "Cena bonu",
+        range: "{min} – {max} €",
+        rangeNote: "zależnie od liczby osób",
+        only: "{price} €",
+        onlyNote: "za {people}",
+        total: "{price} €",
+        totalNote: "łącznie za {people}", sameNote: "łącznie za 1–{people}",
+        onRequest: "Cenę za {people} podamy w rozmowie telefonicznej.",
+        people: { one: "1 osobę", few: "{n} osoby" },
+      },
+      submitLabel: "Wyślij zapytanie o bon",
       submitLoadingLabel: "Wysyłanie…",
       errorMessage: "Coś poszło nie tak. Spróbuj proszę ponownie albo napisz do nas na WhatsApp.",
     },
     closeLabel: "Zamknij",
+  },
+
+  /* ===== BON PODARUNKOWY — /pl/bon-podarunkowy (mirrors content.js voucherPage) ===== */
+  voucherPage: {
+    slug: "bon-podarunkowy.html",
+    seo: {
+      title: "Bon podarunkowy na wejście z przewodnikiem górskim | Mountain Safari",
+      description: "Podaruj wejście na Gierlach, Łomnicę czy Mont Blanc z przewodnikiem wysokogórskim IVBV/UIAGM/IFMGA. Bon w PDF, termin obdarowany wybiera sam.",
+      ogImage: "brand_assets/og-darcekovy-poukaz.jpg",
+    },
+    ctaLabel: "Chcę podarować przeżycie",
+    deadline: {
+      until: "2026-12-22T23:59:00+01:00",
+      label: "Zamów do 22.12., a bon będzie pod choinką",
+      countdown: { one: "Został 1 dzień", few: "Zostały {n} dni", many: "Zostało {n} dni", last: "Ostatni dzień" },
+    },
+    hero: {
+      eyebrow: "Bon podarunkowy",
+      heading: "Bon podarunkowy na wejście w Tatrach lub Alpach",
+      subheading: "Obdaruj bliską osobę magicznym przeżyciem w górach, którego nie zapomni!",
+      photo: { src: "brand_assets/gallery trust.webp", alt: "Grupa klientów z przewodnikami na zaśnieżonym szczycie w Alpach" },
+      // Photo behind the hero copy (decorative): 1920px landscape, plus a portrait
+      // crop for phones. Both cut from the 5184px original of GALLERY3.
+      background: { src: "brand_assets/voucher-hero-bg.webp", mobile: "brand_assets/voucher-hero-bg-mobile.webp" },
+    },
+    reviews: { heading: "Będą w najlepszych rękach" },
+    guides: {
+      heading: "Kto pójdzie z obdarowanym?",
+      paragraphs: [
+        "Nazywamy się Anton Sedlák i Štefan Krasňan.",
+        "Jesteśmy przewodnikami wysokogórskimi z międzynarodową licencją IVBV/UIAGM/IFMGA i mamy za sobą setki udanych wejść w Tatrach Wysokich i w Alpach.",
+        "Tempo i trasę zawsze dopasujemy tak, żeby nie tylko dali radę, ale też czerpali z tego radość.",
+        "Jeśli w dniu wejścia warunki będą niekorzystne, bez problemu przełożymy termin albo zwrócimy pieniądze.",
+        "Przeżycie drogi na szczyt jest dla nas priorytetem i zrobimy wszystko, aby obdarowani przekroczyli swoje granice w najbezpieczniejszy możliwy sposób.",
+      ],
+      quote: "Podaruj bliskim przeżycie, które będą wspominać całe życie, a nie przez pierwsze 15 minut.",
+      people: [
+        { name: "Anton Sedlák", photo: "brand_assets/Anton.webp", alt: "Anton Sedlák, przewodnik wysokogórski IVBV/UIAGM/IFMGA" },
+        { name: "Štefan Krasňan", photo: "brand_assets/stefan-krasnan.webp", alt: "Štefan Krasňan, przewodnik wysokogórski IVBV/UIAGM/IFMGA" },
+      ],
+      badgeLabel: "Licencja IVBV / UIAGM / IFMGA",
+    },
+    process: {
+      heading: "Jak to działa?",
+      stepLabel: "Krok",
+      steps: [
+        { title: "Wybierz szczyt", text: "Wybierasz wejście, które będzie prezentem. Jeśli nie wiesz, co pasowałoby najlepiej, napisz do nas, a doradzimy." },
+        { title: "Wypełnij formularz", text: "Napiszesz nam, dla kogo jest bon i co chcesz na nim napisać. Na razie nic nie płacisz." },
+        { title: "Odezwiemy się w ciągu 24 godzin", text: "Zadzwonimy albo napiszemy, ustalimy, jak przebiegnie płatność, i odpowiemy na wszystkie pytania. Cenę znasz z góry, bez niespodzianek dla Ciebie i dla obdarowanego." },
+        { title: "Wyślemy Ci bon", text: "Dostaniesz go w PDF na e-mail, gotowy do podarowania. Możesz go wydrukować albo wysłać przez telefon, jak Ci wygodnie." },
+        { title: "Resztą się cieszysz", text: "Ta mina, kiedy dowiedzą się, że jadą w Tatry przekraczać swoje granice. O resztę zadbamy już my i oni." },
+      ],
+      photo: { src: "brand_assets/gallery trust2.webp", alt: "Klienci z przewodnikiem na szczycie" },
+    },
+    after: {
+      heading: "Jak potem z niego skorzystać?",
+      items: [
+        { q: "Jak długo bon jest ważny?", a: "Jest ważny 12 miesięcy, więc termin mogą spokojnie wybrać, kiedy im pasuje." },
+        { q: "Jak go zrealizować?", a: "Wystarczy, że się do nas odezwą. Razem dopasujemy termin do pogody i ich kondycji." },
+        { q: "Co, jeśli nie dopisze pogoda?", a: "Nic nie przepada. Umówimy się na inny termin." },
+        { q: "Co jest w cenie?", a: "Przewodnik wysokogórski z międzynarodową licencją i cały sprzęt (uprząż, kask, czekan, raki). Nie muszą niczego załatwiać." },
+      ],
+    },
+    faq: {
+      heading: "Najczęstsze pytania",
+      fromLabel: "od",
+      items: [
+        { q: "Czym jest bon podarunkowy Mountain Safari?", a: "Bon podarunkowy Mountain Safari to certyfikat na wejście, które wybierasz dowolnie. Wystawia go Mountain Safari." },
+        { q: "Jak otrzymam bon podarunkowy Mountain Safari?", a: "Bon podarunkowy Mountain Safari otrzymasz e-mailem jako PDF do wydruku. Możesz go wydrukować albo przekazać w formie cyfrowej. Nie wysyłamy bonów pocztą." },
+        // listTours: the answer is followed by every peak with its "od X €" price.
+        { q: "Na co mogę wykorzystać bon podarunkowy Mountain Safari?", a: "Bon podarunkowy Mountain Safari obejmuje całą ofertę wejść Mountain Safari.", listTours: true },
+        { q: "Gdzie mogę zrealizować bon podarunkowy Mountain Safari?", a: "Bon podarunkowy Mountain Safari zrealizujesz, kontaktując się z przewodnikiem podanym na bonie." },
+        { q: "Jak długo bon podarunkowy Mountain Safari jest ważny?", a: "Bon podarunkowy Mountain Safari jest ważny 12 miesięcy od daty zakupu. Data jest podana na bonie." },
+      ],
+    },
+    final: {
+      heading: "Jedno z najpiękniejszych przeżyć na całe życie, jakie możesz podarować.",
+      body: "Spełnij marzenie bliskiej osoby o przygodzie, o której marzy.",
+      ctaLabel: "Chcę spełnić ich marzenie",
+    },
+    yearRound: {
+      eyebrow: "Bon podarunkowy",
+      formTitle: "Bon podarunkowy",
+    },
   },
 
   gallerySection: {
@@ -798,10 +902,21 @@ window.MS_CONTENT = {
     summaryWithDate: "Twoja rezerwacja wejścia {tour} w terminie {date} została pomyślnie przyjęta.",
     summaryNoDate: "Twoja rezerwacja wejścia {tour} została pomyślnie przyjęta.",
     reassurance: "Odezwiemy się jak najszybciej — zwykle w ciągu 24 godzin.",
-    guidesNote: "Nasi przewodnicy wysokogórscy mają licencje IVBV/UIAGM/IFMGA — Twoje góry będą w najpewniejszych rękach.",
+    guidesNote: "Nasi przewodnicy wysokogórscy mają licencje IVBV/UIAGM/IFMGA.",
     whatsappIntro: "Chcesz coś ustalić wcześniej?",
     whatsappLabel: "Napisz na WhatsApp",
     backHomeLabel: "Wróć na stronę główną",
+    // Voucher orders (thank-you.html?typ=poukaz) — mirrors content.js.
+    voucher: {
+      eyebrow: "Zapytanie o bon przyjęte",
+      summary: "Twoje zapytanie o bon podarunkowy na {vystup} ({osoby}) zostało przyjęte.",
+      summaryNoTour: "Twoje zapytanie o bon podarunkowy zostało przyjęte.",
+      nextHeading: "Co dalej",
+      next: [
+        "W ciągu 24 godzin zadzwonimy albo napiszemy. Ustalimy, jak przebiegnie płatność, i odpowiemy na wszystkie pytania. Cenę znasz z góry, bez niespodzianek.",
+        "Następnie wyślemy Ci bon w PDF na e-mail, gotowy do podarowania. Możesz go wydrukować albo wysłać przez telefon, jak Ci wygodnie.",
+      ],
+    },
   },
 
   tracking: {
@@ -886,11 +1001,11 @@ window.MS_CONTENT = {
     ],
     // Fallback photo mosaic (for now the homepage gallery photos).
     gallery: [
-      { src: "brand_assets/gallery trust.webp", alt: "Grupa klientów z przewodnikami na ośnieżonym szczycie w Alpach" },
-      { src: "brand_assets/gallery trust 3.webp", alt: "Przewodnik z klientką na szczycie w Tatrach Wysokich" },
-      { src: "brand_assets/gallery trust4.webp", alt: "Przewodnik z klientami na szczycie Łomnicy" },
-      { src: "brand_assets/gallery trust2.webp", alt: "Przewodnik z dwoma klientami na szczycie" },
-      { src: "brand_assets/gallery trust5.webp", alt: "Klienci z przewodnikiem w tatrzańskiej dolinie przed wejściem" },
+      { src: "brand_assets/gallery trust.webp", thumb: "brand_assets/gallery trust-960.webp", alt: "Grupa klientów z przewodnikami na ośnieżonym szczycie w Alpach" },
+      { src: "brand_assets/gallery trust 3.webp", thumb: "brand_assets/gallery trust 3-400.webp", alt: "Przewodnik z klientką na szczycie w Tatrach Wysokich" },
+      { src: "brand_assets/gallery trust4.webp", thumb: "brand_assets/gallery trust4-400.webp", alt: "Przewodnik z klientami na szczycie Łomnicy" },
+      { src: "brand_assets/gallery trust2.webp", thumb: "brand_assets/gallery trust2-400.webp", alt: "Przewodnik z dwoma klientami na szczycie" },
+      { src: "brand_assets/gallery trust5.webp", thumb: "brand_assets/gallery trust5-400.webp", alt: "Klienci z przewodnikiem w tatrzańskiej dolinie przed wejściem" },
       { src: "brand_assets/gallery5.webp", alt: "Przewodnik wysokogórski z liną prowadzi klientów przez śnieżny żleb" },
       { src: "brand_assets/gallery7.webp", alt: "Przewodnik asekuruje klientkę na skalnym odcinku w Tatrach Wysokich" },
       { src: "brand_assets/Gallery6.webp", alt: "Przewodnik z klientem podczas przerwy na wejściu" },

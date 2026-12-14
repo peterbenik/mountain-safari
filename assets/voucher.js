@@ -3,7 +3,8 @@
 
    Placements (all open the same Christmas voucher form, except the hero
    ticket, which only scrolls down to the band — the form opens from there):
-     • hero ticket          #voucher-hero-slot           (homepage → #vianocne-poukazy)
+     • hero ticket          #voucher-hero-slot           (homepage → the gift-voucher page)
+     • tour hero ticket     [data-voucher-hero]          (tour pages, below lg → form, peak preselected)
      • inline band          #vianocne-poukazy            (homepage, after reviews)
      • tour callout         [data-voucher-callout]       (tour pages, under Cenník)
      • booking-card ticket  [data-voucher-sidebar]       (tour pages, desktop card)
@@ -46,7 +47,15 @@
   const now = params.get('promoNow') ? Date.parse(params.get('promoNow')) : Date.now();
   const startsAt = cfg.startsAt ? Date.parse(cfg.startsAt) : -Infinity;
   const endsAt = cfg.endsAt ? Date.parse(cfg.endsAt) : Infinity;
-  if (!(now >= startsAt && now <= endsAt)) return;
+  // Christmas season = the promo window. Homepage / tour placements exist only
+  // inside it; the dedicated gift page (/darcekovy-poukaz.html, MS_PAGE
+  // 'poukaz') sells vouchers all year and only drops the Christmas look.
+  const seasonal = now >= startsAt && now <= endsAt;
+  const onGiftPage = window.MS_PAGE === 'poukaz';
+  if (!seasonal && !onGiftPage) return;
+  const page = content.voucherPage || {};
+  const yearRound = (!seasonal && page.yearRound) || {};
+  const eyebrow = yearRound.eyebrow || cfg.eyebrow;
 
   const DAY = 86400000;
   const STORE_KEY = 'ms_voucher_promo_v1';
@@ -262,23 +271,37 @@
     return `${html}</div>`;
   }
 
+  // "Ako to funguje →" — from the homepage band / tour callouts to the gift page.
+  function pageLink(where) {
+    if (!cfg.pageUrl || !cfg.pageLinkLabel) return '';
+    return `<a class="xmas-pagelink" href="${esc(cfg.pageUrl)}" data-xmas-page="${esc(where)}"><span>${esc(cfg.pageLinkLabel)}</span>${ARROW}</a>`;
+  }
+
   /* ----- inline placements ----- */
+  // Homepage hero (#voucher-hero-slot) + tour-page heroes ([data-voucher-hero],
+  // phones/tablets only — see voucher.css).
   function renderHeroTicket() {
-    const slot = document.getElementById('voucher-hero-slot');
-    if (!slot) return;
-    // A link, not a form opener: the visitor lands on the band (with the gift
-    // artwork + copy) and opens the form from there.
-    slot.innerHTML = `
-      <a class="xmas-ticket" href="#vianocne-poukazy" data-xmas-scroll="hero">
+    document.querySelectorAll('#voucher-hero-slot, [data-voucher-hero]').forEach((slot) => {
+      const tourId = slot.getAttribute('data-tour-id');
+      const inner = (down) => `
         <span class="xmas-ticket__paper">
           <span class="xmas-ticket__stub">${markIcon('xmas-ticket__mark')}</span>
           <span class="xmas-ticket__text">
-            <span class="xmas-ticket__kicker">${esc(cfg.eyebrow)}</span>
+            <span class="xmas-ticket__kicker">${esc(eyebrow)}</span>
             <span class="xmas-ticket__label">${esc(cfg.heroPill.label)}</span>
           </span>
-          <span class="xmas-ticket__arrow xmas-ticket__arrow--down">${ARROW}</span>
-        </span>
-      </a>`;
+          <span class="xmas-ticket__arrow${down ? ' xmas-ticket__arrow--down' : ''}">${ARROW}</span>
+        </span>`;
+      // Tour pages: opens the voucher form with this peak already picked (client, 14 Dec).
+      if (tourId) {
+        slot.innerHTML = `<button type="button" class="xmas-ticket" data-xmas-open="${esc(slot.getAttribute('data-voucher-hero') || 'tour_hero')}" data-tour-id="${esc(tourId)}">${inner(false)}</button>`;
+        return;
+      }
+      // Homepage: a link, not a form opener — straight to the gift-voucher page
+      // (client, 13 Dec); without a page URL it falls back to the band further down.
+      const toPage = !!cfg.pageUrl;
+      slot.innerHTML = `<a class="xmas-ticket" href="${esc(toPage ? cfg.pageUrl : '#vianocne-poukazy')}" ${toPage ? 'data-xmas-page="hero"' : 'data-xmas-scroll="hero"'}>${inner(!toPage)}</a>`;
+    });
   }
 
   function renderBand() {
@@ -291,7 +314,7 @@
       ${snowHtml(22)}
       <div class="xmas-band__inner max-w-6xl mx-auto px-6 lg:px-10 reveal">
         <div class="xmas-band__copy">
-          <p class="xmas-kicker">${SPARK}<span>${esc(cfg.eyebrow)}</span></p>
+          <p class="xmas-kicker">${SPARK}<span>${esc(eyebrow)}</span></p>
           <h2 id="xmas-band-heading" class="xmas-band__heading">${esc(b.heading)}</h2>
           <p class="xmas-band__body">${esc(b.body)}</p>
           ${b.points && b.points.length ? `<ul class="xmas-points">${b.points.map((p) => `<li>${SPARK}<span>${esc(p)}</span></li>`).join('')}</ul>` : ''}
@@ -299,6 +322,7 @@
             <button type="button" class="xmas-btn xmas-btn--paper" data-xmas-open="band">
               ${GIFT_ICON}<span>${esc(b.ctaLabel)}</span>
             </button>
+            ${pageLink('band')}
           </div>
         </div>
         <div class="xmas-band__art">${giftHtml()}</div>
@@ -320,11 +344,14 @@
           <div class="xmas-callout__paper xmas-surface">
             <span class="xmas-callout__stub">${markIcon('xmas-callout__mark')}</span>
             <div class="xmas-callout__text">
-              <p class="xmas-kicker xmas-kicker--sm">${esc(cfg.eyebrow)}</p>
+              <p class="xmas-kicker xmas-kicker--sm">${esc(eyebrow)}</p>
               <p class="xmas-callout__heading">${esc(c.heading)}</p>
               <p class="xmas-callout__body">${esc(String(c.body || '').replace('{tour}', tour ? tour.name : ''))}</p>
             </div>
-            <button type="button" class="xmas-btn xmas-btn--paper xmas-btn--sm" data-xmas-open="tour_callout" data-tour-id="${esc(tourId)}">${GIFT_ICON}<span>${esc(c.ctaLabel)}</span></button>
+            <div class="xmas-callout__actions">
+              <button type="button" class="xmas-btn xmas-btn--paper xmas-btn--sm" data-xmas-open="tour_callout" data-tour-id="${esc(tourId)}">${GIFT_ICON}<span>${esc(c.ctaLabel)}</span></button>
+              ${pageLink('tour_callout')}
+            </div>
           </div>
         </div>`;
       observeOnce(slot, () => track('voucher_promo_view', { placement: 'tour_callout' }));
@@ -343,7 +370,7 @@
           <span class="xmas-ticket__paper xmas-surface">
             <span class="xmas-ticket__stub">${markIcon('xmas-ticket__mark')}</span>
             <span class="xmas-ticket__text">
-              <span class="xmas-ticket__kicker">${esc(cfg.eyebrow)}</span>
+              <span class="xmas-ticket__kicker">${esc(eyebrow)}</span>
               <span class="xmas-ticket__label">${esc(label)}</span>
             </span>
             <span class="xmas-ticket__arrow">${ARROW}</span>
@@ -378,13 +405,52 @@
     const n = parseInt(String(tour.guideRatio || '').split(':')[0], 10);
     return (n >= 1 && n <= 6) ? n : 3;
   }
+  const tourById = (id) => (content.tours || []).find((t) => t.id === id);
+  // Each option carries the voucher price for that group ("2 osoby · 450 €"),
+  // so nobody has to leave the form to look it up on the tour page.
   function peopleOptions(tourId) {
     const labels = (content.modal && content.modal.fields.people.optionLabels) || { one: '1', few: '{n}' };
+    const tour = tourById(tourId);
     let html = `<option value="" disabled selected>${esc(f.fields.people.placeholderOption)}</option>`;
     for (let n = 1; n <= maxGroupFor(tourId); n++) {
-      html += `<option value="${n}">${esc(n === 1 ? labels.one : labels.few.replace('{n}', String(n)))}</option>`;
+      const price = priceFor(tour, n);
+      const label = n === 1 ? labels.one : labels.few.replace('{n}', String(n));
+      html += `<option value="${n}">${esc(price ? `${label} · ${price} €` : label)}</option>`;
     }
     return html;
+  }
+  // Price box under the two selects: a range once a tour is picked, the exact
+  // voucher price once the group size is too.
+  function updatePrice() {
+    const box = backdrop.querySelector('[data-xmas-price]');
+    const T = f.price;
+    if (!box || !T) return;
+    const tour = tourById(backdrop.querySelector('[name="voucher"]').value);
+    const n = Number(backdrop.querySelector('[name="people"]').value) || 0;
+    const who = (k) => (k === 1 ? T.people.one : T.people.few.replace('{n}', String(k)));
+    if (!tour) { box.hidden = true; return; }
+    const priced = [];
+    for (let k = 1; k <= maxGroupFor(tour.id); k++) { const p = priceFor(tour, k); if (p) priced.push([k, p]); }
+    let main = '', note = '';
+    if (n) {
+      const p = priceFor(tour, n);
+      if (p) { main = T.total.replace('{price}', p); note = T.totalNote.replace('{people}', who(n)); }
+      else note = T.onRequest.replace('{people}', who(n));
+    } else if (priced.length === 1) {
+      main = T.only.replace('{price}', priced[0][1]); note = T.onlyNote.replace('{people}', who(priced[0][0]));
+    } else if (priced.length > 1) {
+      const all = priced.map(([, p]) => p);
+      const lo = Math.min(...all), hi = Math.max(...all);
+      // Same total whatever the group size (Ortler: 1000 € for 1 or 2) — no "1000 – 1000 €".
+      if (lo === hi && T.sameNote) { main = T.only.replace('{price}', lo); note = T.sameNote.replace('{people}', who(priced[priced.length - 1][0])); }
+      else { main = T.range.replace('{min}', lo).replace('{max}', hi); note = T.rangeNote; }
+    }
+    if (!main && !note) { box.hidden = true; return; }
+    box.classList.toggle('is-exact', Boolean(n && main));
+    box.innerHTML = `<span class="xmas-price__label">${esc(T.label)}</span>` +
+      (main ? `<span class="xmas-price__value">${esc(main)}</span>` : '') +
+      (note ? `<span class="xmas-price__note">${esc(note)}</span>` : '');
+    box.hidden = false;
   }
 
   function field(name, type, extra = '') {
@@ -409,15 +475,15 @@
     backdrop.hidden = true;
     backdrop.innerHTML = `
       <div class="xmas-modal" role="dialog" aria-modal="true" aria-labelledby="xmas-title-pitch">
-        <div class="xmas-modal__head xmas-surface">
-          ${snowHtml(16)}
+        <div class="xmas-modal__head xmas-surface${seasonal ? '' : ' xmas-surface--evergreen'}">
+          ${seasonal ? snowHtml(16) : ''}
           ${sceneSvg()}
           <svg class="xmas-ground" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 22Q60 10 130 17T260 14T400 18V40H0Z" fill="#E9DFCB" opacity=".7"/><path d="M0 26Q100 14 200 23T400 20V40H0Z" fill="#FBF6EC"/></svg>
           <button type="button" class="xmas-close" data-xmas-close aria-label="${esc(cfg.closeLabel)}">${CLOSE}</button>
         </div>
 
         <div class="xmas-modal__body" data-view="pitch">
-          <p class="xmas-kicker xmas-kicker--ink">${SPARK}<span>${esc(cfg.eyebrow)}</span></p>
+          <p class="xmas-kicker xmas-kicker--ink">${SPARK}<span>${esc(eyebrow)}</span></p>
           <h2 id="xmas-title-pitch" class="xmas-modal__title">${esc(p.heading)}</h2>
           <p class="xmas-modal__text">${esc(p.body)}</p>
           <div class="xmas-modal__actions">
@@ -427,8 +493,8 @@
         </div>
 
         <div class="xmas-modal__body" data-view="form" hidden>
-          <p class="xmas-kicker xmas-kicker--ink">${SPARK}<span>${esc(cfg.eyebrow)}</span></p>
-          <h2 id="xmas-title-form" class="xmas-modal__title">${esc(f.title)}</h2>
+          <p class="xmas-kicker xmas-kicker--ink">${SPARK}<span>${esc(eyebrow)}</span></p>
+          <h2 id="xmas-title-form" class="xmas-modal__title">${esc(yearRound.formTitle || f.title)}</h2>
           <p class="xmas-modal__text">${esc(f.intro)}</p>
           <form class="xmas-form" novalidate>
             ${field('name', 'text', 'required autocomplete="name"')}
@@ -448,6 +514,7 @@
                 <p class="field-error" data-error-for="people" hidden></p>
               </div>
             </div>
+            <p class="xmas-price" data-xmas-price aria-live="polite" hidden></p>
             ${field('recipient', 'text')}
             ${field('message', 'textarea')}
             <p class="xmas-form__banner" data-xmas-banner role="alert" aria-live="polite" hidden></p>
@@ -473,7 +540,8 @@
     });
     const form = backdrop.querySelector('form');
     const voucherSel = form.querySelector('[name="voucher"]');
-    voucherSel.addEventListener('change', () => syncPeople(voucherSel.value, true));
+    voucherSel.addEventListener('change', () => { syncPeople(voucherSel.value, true); updatePrice(); });
+    form.querySelector('[name="people"]').addEventListener('change', updatePrice);
     form.addEventListener('submit', onSubmit);
   }
 
@@ -502,6 +570,7 @@
     sel.selectedIndex = 0;
     if (tourId && sel.querySelector(`option[value="${CSS.escape(tourId)}"]`)) sel.value = tourId;
     syncPeople(sel.value);
+    updatePrice();
     setLoading(false);
   }
 
@@ -521,6 +590,29 @@
   }
 
   /* ----- submit ----- */
+  // Where the order came from, readable in the owner e-mail and the sheet.
+  const SOURCE_LABELS = {
+    band: 'Homepage — vianočný pás', hero: 'Homepage — hero', tour_callout: 'Stránka túry — pod cenníkom',
+    sidebar: 'Stránka túry — rezervačný panel', tour_hero: 'Stránka túry — hero (mobil)', exit_intent: 'Vyskakovacie okno (počítač)', slide_in: 'Vysúvacia karta (mobil)',
+  };
+  function sourceLabel(where) {
+    if (/^landing/.test(where || '')) return 'Stránka Darčekový poukaz';
+    return SOURCE_LABELS[where] || where || '';
+  }
+  // Published price for a group size: the tour's price row whose label names
+  // that many people ("2 osoby", "Dvojdňový výstup, 2 osoby"). Per-day rows → none.
+  function priceFor(tour, people) {
+    if (!tour || !people) return null;
+    const row = (tour.pricingDetail || []).find((r) => {
+      const m = /(\d+)\s*os[oóô]b/i.exec(r.label || '');
+      return m && Number(m[1]) === people;
+    });
+    if (!row || typeof row.price !== 'number') return null;
+    // Alpine rows quote a per-person price ("€/os. (spolu 1900 €)"); the
+    // conversion value must be the whole voucher, so scale it by the group.
+    return /^€\s*\/\s*os\./.test(row.unit || '') ? row.price * people : row.price;
+  }
+
   function setError(name, msg) {
     const form = backdrop.querySelector('form');
     const input = form.querySelector(`[name="${name}"]`);
@@ -592,6 +684,7 @@
       preKoho: d.recipient,
       sprava: d.message,
       jazyk: (content.meta && content.meta.lang) || 'sk',
+      zdroj: sourceLabel(placement),
     };
 
     const banner = backdrop.querySelector('[data-xmas-banner]');
@@ -604,7 +697,11 @@
       track('voucher_lead', { placement, voucher: voucherLabel, transport_type: 'beacon' });
       // Same thank-you page as bookings: GTM counts the Ads conversion there.
       const prefix = (content.meta && content.meta.lang) === 'pl' ? '/pl' : '';
-      const qs = new URLSearchParams({ name: d.name, typ: 'poukaz' });
+      // vystup / osoby feed the thank-you wording; hodnota (EUR, the published
+      // price for that group size) is read by GTM as the conversion value.
+      const qs = new URLSearchParams({ name: d.name, typ: 'poukaz', vystup: voucherLabel, osoby: d.people });
+      const value = priceFor(tour, Number(d.people));
+      if (value) qs.set('hodnota', String(value));
       window.location.href = `${prefix}/thank-you.html?${qs.toString()}`;
       return; // keep the button in its loading state while the page changes
     } catch (err) {
@@ -697,6 +794,8 @@
       try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (err) { /* ignore */ }
       return;
     }
+    const toPage = e.target.closest('[data-xmas-page]');
+    if (toPage) { track('voucher_promo_click', { placement: `${toPage.getAttribute('data-xmas-page')}_page_link` }); return; }
     const opener = e.target.closest('[data-xmas-open]');
     if (!opener) return;
     const where = opener.getAttribute('data-xmas-open');
@@ -718,9 +817,16 @@
     document.head.appendChild(link);
   }
 
+  // Used by assets/gift-page.js (same artwork, same form).
+  window.MSVoucher = {
+    seasonal, eyebrow, giftHtml, markIcon, snowHtml, SPARK, GIFT_ICON, ARROW,
+    open: (where, tourId) => { track('voucher_promo_click', { placement: where }); openModal('form', { placement: where, tourId: tourId || '' }); },
+  };
+
   function init() {
     if (!window.MSOverlay) { console.warn('[MS voucher] MSOverlay missing — load voucher.js after main.js / tour.js'); return; }
     loadFonts();
+    if (onGiftPage) return; // the page is the offer: no ticket / band / popup / slide-in there
     renderHeroTicket();
     renderBand();
     renderCallouts();

@@ -37,6 +37,11 @@ window.MS_CONTENT = {
     phoneDisplay: "+421 903 624 085",
     phoneDisplayShort: "0903 624 085",
     phoneAriaLabel: "Zavolať nám",
+    // Extra footer-only links (SK). The gift-voucher page has no PL twin.
+    footerExtra: [{ label: "Darčekový poukaz", href: "/darcekovy-poukaz" }],
+    // Header "Poukaz" button (next to Rezervovať) + mobile-menu entry. SK only:
+    // the PL nav has no giftLink until the PL voucher page is reviewed.
+    giftLink: { label: "Poukaz", menuLabel: "Darčekový poukaz", href: "/darcekovy-poukaz" },
   },
 
   hero: {
@@ -502,41 +507,44 @@ window.MS_CONTENT = {
     // "Poukazy - M.Safari" tab exists (doGet voucherSheet: true).
     backendReady: true,
     startsAt: "2026-11-20T00:00:00+01:00",
-    endsAt: "2026-12-24T23:59:00+01:00",
+    endsAt: "2026-12-30T23:59:00+01:00", // client, 11 Dec: Christmas look until 30 Dec
     slideInScrollPct: 20,
     exitMinDwellMs: 8000,
     snoozeDays: 3,
     eyebrow: "Vianoce 2026",
     // Labels printed on the illustrated gift card (band artwork).
     art: { brand: "Mountain Safari", title: "Darčekový poukaz", line: "Výstup na vrchol s horským vodcom", forLabel: "Pre" },
-    heroPill: { label: "[Vianočný darček: poukaz na výstup]" },
+    heroPill: { label: "Darujte výstup s horským vodcom" },
     band: {
-      heading: "[Darujte zážitok, na ktorý sa nezabúda]",
-      body: "[Poukaz na výstup s licencovaným horským vodcom. Obdarovaný si termín vyberie sám, v lete aj v zime.]",
-      points: ["[Platnosť 12 mesiacov]", "[Termín podľa obdarovaného]", "[Poukaz do 24 hodín]"],
-      ctaLabel: "[Darovať poukaz]",
+      heading: "Obdarujte svojho blízkeho magickým zážitkom v horách, na ktorý nezabudne!",
+      body: "Poukaz na výstup s licencovaným horským vodcom. Obdarovaný si termín vyberie sám, v lete aj v zime.",
+      points: ["Vodca s licenciou IVBV/UIAGM/IFMGA", "Termín si vyberie obdarovaný", "Poukaz v PDF na e-mail"],
+      ctaLabel: "Chcem darovať zážitok",
     },
+    // Secondary link from the band / tour callouts to the dedicated page.
+    pageUrl: "/darcekovy-poukaz",
+    pageLinkLabel: "Ako to funguje",
     // Gift ticket in the desktop booking card on tour pages (under "Rezervovať výstup").
-    sidebarCta: { label: "[Darovať výstup ako poukaz]" },
+    sidebarCta: { label: "Darovať tento výstup ako poukaz" },
     tourCallout: {
-      heading: "[Darujte tento výstup na Vianoce]",
-      body: "[Poukaz na {tour}. Obdarovaný si termín vyberie sám.]",
-      ctaLabel: "[Chcem poukaz]",
+      heading: "Darujte tento výstup na Vianoce",
+      body: "Poukaz na {tour} s licencovaným horským vodcom. Obdarovaný si termín vyberie sám.",
+      ctaLabel: "Chcem darovať zážitok",
     },
     popup: {
-      heading: "[Ešte hľadáte vianočný darček?]",
-      body: "[Darujte výstup na Gerlach, Lomnický štít či Mont Blanc s horským vodcom. Poukaz vám pošleme do 24 hodín.]",
-      ctaLabel: "[Chcem darovať poukaz]",
+      heading: "Ešte hľadáte vianočný darček?",
+      body: "Obdarujte svojho blízkeho magickým zážitkom v horách, na ktorý nezabudne! Výstup na Gerlach, Lomnický štít či Mont Blanc s licencovaným horským vodcom.",
+      ctaLabel: "Chcem darovať zážitok",
       dismissLabel: "Nie, ďakujem",
     },
     slideIn: {
-      heading: "[Vianočný poukaz na výstup]",
-      body: "[Darček, na ktorý sa nezabúda]",
-      ctaLabel: "[Pozrieť]",
+      heading: "Darčekový poukaz na výstup",
+      body: "Zážitok v horách, na ktorý nezabudne",
+      ctaLabel: "Pozrieť",
     },
     form: {
-      title: "[Vianočný poukaz]",
-      intro: "[Napíšte nám, pre koho a na aký výstup poukaz chcete. Ozveme sa do 24 hodín s platbou a poukazom.]",
+      title: "Darčekový poukaz",
+      intro: "Napíšte nám, pre koho a na aký výstup poukaz chcete. Nič sa zatiaľ neplatí: do 24 hodín sa vám ozveme, dohodneme platbu a pošleme poukaz v PDF.",
       fields: {
         name: { label: "Vaše meno a priezvisko", placeholder: "Ján Mandúch" },
         email: { label: "E-mail", placeholder: "jan@gmail.com" },
@@ -546,11 +554,117 @@ window.MS_CONTENT = {
         recipient: { label: "Pre koho je poukaz", placeholder: "Meno obdarovaného (nepovinné)" },
         message: { label: "Venovanie alebo poznámka", placeholder: "Text venovania alebo otázky…" },
       },
+      // Price box under "Poukaz na / Pre koľko osôb", from each tour's Cenník rows.
+      price: {
+        label: "Cena poukazu",
+        range: "{min} – {max} €",
+        rangeNote: "podľa počtu osôb",
+        only: "{price} €",                       // a single priced group size (Mont Blanc)
+        onlyNote: "za {people}",
+        total: "{price} €",
+        totalNote: "spolu za {people}", sameNote: "spolu za 1 – {people}",
+        onRequest: "Cenu pre {people} vám povieme pri telefonáte.",
+        people: { one: "1 osobu", few: "{n} osoby" },
+      },
       submitLabel: "Odoslať dopyt na poukaz",
       submitLoadingLabel: "Odosielam…",
       errorMessage: "Niečo sa pokazilo. Skúste to prosím znova, alebo nám napíšte na WhatsApp.",
     },
     closeLabel: "Zavrieť",
+  },
+
+  /* ===== DARČEKOVÝ POUKAZ — dedicated page /darcekovy-poukaz
+     (rendered by assets/gift-page.js; the form is the voucherPromo form).
+     Copy from the client (11 Dec 2026), verbatim; [brackets] = still to write.
+     Christmas look until voucherPromo.endsAt (30 Dec), then the same page in
+     brand colours with the `yearRound` texts. ===== */
+  voucherPage: {
+    // File name. The public URL drops ".html" (/darcekovy-poukaz): Netlify serves the
+    // file there and netlify.toml 301s the .html address to it.
+    slug: "darcekovy-poukaz.html",
+    seo: {
+      title: "Darčekový poukaz na výstup s horským vodcom | Mountain Safari",
+      description: "Darujte výstup na Gerlach, Lomnický štít či Mont Blanc s horským vodcom IVBV/UIAGM/IFMGA. Poukaz v PDF, termín si obdarovaný vyberie sám.",
+      ogImage: "brand_assets/og-darcekovy-poukaz.jpg",
+    },
+    ctaLabel: "Chcem darovať zážitok",
+    // Christmas delivery promise — the pill disappears after this moment.
+    // The part up to the date is set bold; the countdown counts calendar days to `until`.
+    deadline: {
+      until: "2026-12-22T23:59:00+01:00",
+      label: "Objednajte do 22. 12. a poukaz máte pod stromčekom",
+      countdown: { one: "Zostáva 1 deň", few: "Zostávajú {n} dni", many: "Zostáva {n} dní", last: "Posledný deň" },
+    },
+    hero: {
+      eyebrow: "Darčekový poukaz",
+      heading: "Darčekový poukaz na výstup v Tatrách alebo Alpách",
+      subheading: "Obdarujte svojho blízkeho magickým zážitkom v horách, na ktorý nezabudne!",
+      photo: { src: "brand_assets/gallery trust.webp", alt: "Skupina klientov s horskými vodcami na zasneženom vrchole v Alpách" },
+      // Photo behind the hero copy (decorative): 1920px landscape, plus a portrait
+      // crop for phones. Both cut from the 5184px original of GALLERY3.
+      background: { src: "brand_assets/voucher-hero-bg.webp", mobile: "brand_assets/voucher-hero-bg-mobile.webp" },
+    },
+    reviews: { heading: "Budú v tých správnych rukách" },
+    guides: {
+      heading: "Kto pôjde s obdarovaným?",
+      paragraphs: [
+        "Voláme sa Anton Sedlák a Štefan Krasňan.",
+        "Sme dvaja horskí vodcovia s medzinárodnou licenciou IVBV/UIAGM/IFMGA a máme za sebou stovky úspešných výstupov vo Vysokých Tatrách a v Alpách.",
+        "Tempo a trasu vždy nastavíme na mieru, aby to nielen zvládli, ale aj si to užili.",
+        "Ak sú podmienky v deň výstupu nepriaznivé, nemáme problém preložiť váš termín alebo vrátiť vám peniaze.",
+        "Zážitok z cesty na vrchol je pre nás priorita a urobíme všetko pre to, aby obdarovaní svoje limity prekonali tým najbezpečnejším spôsobom.",
+      ],
+      quote: "Darujte svojim blízkym zážitok, na ktorý budú spomínať celý život, a nie prvých 15 minút.",
+      people: [
+        { name: "Anton Sedlák", photo: "brand_assets/Anton.webp", alt: "Anton Sedlák, horský vodca IVBV/UIAGM/IFMGA" },
+        { name: "Štefan Krasňan", photo: "brand_assets/stefan-krasnan.webp", alt: "Štefan Krasňan, horský vodca IVBV/UIAGM/IFMGA" },
+      ],
+      badgeLabel: "Licencia IVBV / UIAGM / IFMGA",
+    },
+    process: {
+      heading: "Ako to funguje?",
+      stepLabel: "Krok",
+      steps: [
+        { title: "Vyberte si vrchol", text: "Zvolíte výstup, ktorý bude darčekom. Ak neviete, čo by sadlo, napíšte nám a poradíme vám." },
+        { title: "Vyplňte formulár", text: "Napíšete nám, komu je poukaz určený a čo naň chcete napísať. Nič sa zatiaľ neplatí." },
+        { title: "Ozveme sa do 24 hodín", text: "Zavoláme alebo napíšeme, povieme si, ako prebehne platba, a odpovieme na všetko, čo vás zaujíma. Cenu viete dopredu, žiadne prekvapenia nečakajú ani vás, ani obdarovaného." },
+        { title: "Pošleme vám poukaz", text: "Dostanete ho v PDF na e-mail, pripravený na darovanie. Vytlačíte ho alebo pošlete cez telefón, ako vám to vyhovuje." },
+        { title: "Zvyšok si užijete", text: "Ten výraz, keď zistia, že idú do Tatier prekonať svoje limity. O to ostatné sa už postaráme my a oni." },
+      ],
+      photo: { src: "brand_assets/gallery trust2.webp", alt: "Klienti s horským vodcom na vrchole" },
+    },
+    after: {
+      heading: "Ako ho potom použiť?",
+      items: [
+        { q: "Dokedy poukaz platí?", a: "Platí 12 mesiacov, takže si termín môžu v pohode vybrať, keď im to sadne." },
+        { q: "Ako ho uplatnia?", a: "Stačí, keď sa nám ozvú. Spolu doladíme termín podľa počasia aj ich kondície." },
+        { q: "Čo ak nevyjde počasie?", a: "Nič neprepadne. Dohodneme si náhradný termín." },
+        { q: "Čo je v cene?", a: "Horský vodca s medzinárodnou licenciou a celá výstroj (sedačka, prilba, cepín, mačky). Nič si nemusia zháňať." },
+      ],
+    },
+    faq: {
+      heading: "Časté otázky",
+      fromLabel: "od",
+      items: [
+        { q: "Čo je darčekový poukaz Mountain Safari?", a: "Darčekový poukaz Mountain Safari je darčekový certifikát na výstup, ktorý si slobodne zvolíte. Vydáva ho Mountain Safari." },
+        { q: "Ako dostanem svoj darčekový poukaz Mountain Safari?", a: "Darčekový poukaz Mountain Safari dostanete ako PDF na vytlačenie e-mailom. Môžete si ho vytlačiť alebo ho odovzdať digitálne. Poštové doručenie neexistuje." },
+        // listTours: the answer is followed by every peak with its "od X €" price.
+        { q: "Na čo môžem darčekový poukaz Mountain Safari uplatniť?", a: "Darčekový poukaz Mountain Safari platí na celú ponuku Mountain Safari výstupov.", listTours: true },
+        { q: "Kde môžem darčekový poukaz Mountain Safari uplatniť?", a: "Darčekový poukaz Mountain Safari uplatníte kontaktom horského vodcu na darčekovom poukaze." },
+        { q: "Ako dlho je darčekový poukaz Mountain Safari platný?", a: "Darčekový poukaz Mountain Safari je platný 12 mesiacov od dátumu nákupu. Dátum je uvedený na poukaze." },
+      ],
+    },
+    final: {
+      heading: "Jeden z najkrajších zážitkov na celý život, aký môžete darovať.",
+      body: "Splňte vášmu blízkemu sen o dobrodružstve, po ktorom túžia.",
+      ctaLabel: "Chcem im splniť sen",
+    },
+    // After Christmas (voucherPromo.endsAt) the page stays up in brand colours.
+    yearRound: {
+      eyebrow: "Darčekový poukaz",
+      // heading / subheading: client sends them after 30 Dec; until then the hero copy above stays.
+      formTitle: "Darčekový poukaz",
+    },
   },
 
   gallerySection: {
@@ -832,10 +946,22 @@ window.MS_CONTENT = {
     summaryWithDate: "Vaša rezervácia na výstup {tour} v termíne {date} bola úspešne prijatá.",
     summaryNoDate: "Vaša rezervácia na výstup {tour} bola úspešne prijatá.",
     reassurance: "Ozveme sa vám čo najskôr — zvyčajne do 24 hodín.",
-    guidesNote: "Naši horskí vodcovia sú licencovaní IVBV/UIAGM/IFMGA — vaše hory budú v tých najistejších rukách.",
+    guidesNote: "Naši horskí vodcovia sú licencovaní IVBV/UIAGM/IFMGA.",
     whatsappIntro: "Potrebujete niečo doriešiť skôr?",
     whatsappLabel: "Napísať na WhatsApp",
     backHomeLabel: "Späť na hlavnú stránku",
+    // typ=poukaz (voucher order). {vystup} / {osoby} come from the URL.
+    voucher: {
+      eyebrow: "Dopyt na poukaz prijatý",
+      summary: "Váš dopyt na darčekový poukaz na {vystup} pre {osoby} sme prijali.",
+      summaryNoTour: "Váš dopyt na darčekový poukaz sme prijali.",
+      // Steps 3 and 4 of the voucher page, rephrased to stand on their own.
+      nextHeading: "Čo bude ďalej",
+      next: [
+        "Do 24 hodín vám zavoláme alebo napíšeme. Povieme si, ako prebehne platba, a odpovieme na všetko, čo vás zaujíma. Cenu viete dopredu, žiadne prekvapenia.",
+        "Potom vám pošleme poukaz v PDF na e-mail, pripravený na darovanie. Vytlačíte ho alebo ho pošlete cez telefón, ako vám to vyhovuje.",
+      ],
+    },
   },
 
   tracking: {
@@ -927,11 +1053,11 @@ window.MS_CONTENT = {
     // first (client, 4 Dec) — swap for per-peak
     // guide-with-client photos when they arrive.
     gallery: [
-      { src: "brand_assets/gallery trust.webp", alt: "Skupina klientov s horskými vodcami na zasneženom vrchole v Alpách" },
-      { src: "brand_assets/gallery trust 3.webp", alt: "Horský vodca s klientkou na vrchole vo Vysokých Tatrách" },
-      { src: "brand_assets/gallery trust4.webp", alt: "Horský vodca s klientmi na vrchole Lomnického štítu" },
-      { src: "brand_assets/gallery trust2.webp", alt: "Horský vodca s dvoma klientmi na vrchole" },
-      { src: "brand_assets/gallery trust5.webp", alt: "Klienti s horským vodcom v tatranskej doline pred výstupom" },
+      { src: "brand_assets/gallery trust.webp", thumb: "brand_assets/gallery trust-960.webp", alt: "Skupina klientov s horskými vodcami na zasneženom vrchole v Alpách" },
+      { src: "brand_assets/gallery trust 3.webp", thumb: "brand_assets/gallery trust 3-400.webp", alt: "Horský vodca s klientkou na vrchole vo Vysokých Tatrách" },
+      { src: "brand_assets/gallery trust4.webp", thumb: "brand_assets/gallery trust4-400.webp", alt: "Horský vodca s klientmi na vrchole Lomnického štítu" },
+      { src: "brand_assets/gallery trust2.webp", thumb: "brand_assets/gallery trust2-400.webp", alt: "Horský vodca s dvoma klientmi na vrchole" },
+      { src: "brand_assets/gallery trust5.webp", thumb: "brand_assets/gallery trust5-400.webp", alt: "Klienti s horským vodcom v tatranskej doline pred výstupom" },
       { src: "brand_assets/gallery5.webp", alt: "Horský vodca s lanom vedie klientov cez snehový žľab" },
       { src: "brand_assets/gallery7.webp", alt: "Horský vodca istí klientku na skalnom úseku vo Vysokých Tatrách" },
       { src: "brand_assets/Gallery6.webp", alt: "Horský vodca s klientom pri prestávke na výstupe" },

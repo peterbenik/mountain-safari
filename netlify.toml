@@ -28,6 +28,21 @@
   status = 301
   force = true
 
+# Gift-voucher pages live at clean URLs (/darcekovy-poukaz). Netlify serves the
+# .html file there by itself; these send the old .html address to the clean one
+# so Google and ads only ever see one URL.
+[[redirects]]
+  from = "/darcekovy-poukaz.html"
+  to = "/darcekovy-poukaz"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/pl/bon-podarunkowy.html"
+  to = "/pl/bon-podarunkowy"
+  status = 301
+  force = true
+
 # --------------------------------------------------------------------------
 # Security headers. HTTP→HTTPS is handled by Netlify's "Force HTTPS" toggle,
 # not by a redirect rule here.

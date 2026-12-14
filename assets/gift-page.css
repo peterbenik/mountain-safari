@@ -1,0 +1,507 @@
+/* ==========================================================================
+   assets/gift-page.css — the gift-voucher page (/darcekovy-poukaz.html).
+   Builds on voucher.css (--xmas-* tokens, .xmas-surface, .xmas-btn, the gift
+   artwork) and trust.css (review strip, video row). Rendered by gift-page.js.
+
+   Rhythm: red hero → ivory reviews → gold-garland guides → light videos → ivory
+   "how it works" (reference layout: navy cards, round number badges, dashed
+   connectors snaking 1→2↓3←4↓5, faint logo watermark, last cell a photo)
+   → pine open card (voucher + how to use it) → ivory FAQ → red final band.
+   After Christmas (body.gp-is-evergreen) red/pine/gold give way to the brand
+   navy + periwinkle; layout and copy structure stay.
+   Motion: transform/opacity only; reduced motion respected.
+   ========================================================================== */
+
+.gift-page {
+  --gp-ivory: #F8F3EA;
+  --gp-accent: var(--xmas-gold);
+  --gp-accent-light: var(--xmas-gold-light);
+  --gp-accent-ink: var(--xmas-gold-ink);
+  --gp-cta: var(--xmas-red);
+  --gp-gap-x: clamp(2.5rem, 6vw, 6rem);
+  --gp-gap-y: clamp(2.75rem, 5vw, 4.5rem);
+  font-family: var(--xmas-text);
+  color: var(--ink);
+}
+.gp-is-evergreen .gift-page {
+  --gp-accent: var(--periwinkle);
+  --gp-accent-light: #B9C8E6;
+  --gp-accent-ink: var(--royal);
+  --gp-cta: var(--royal);
+}
+.gp-is-evergreen .gift-page .xmas-btn--red,
+.gp-is-evergreen .gp-bar .xmas-btn--red {
+  background: var(--royal);
+  box-shadow: inset 0 0 0 3px var(--royal), inset 0 0 0 4px rgba(185, 200, 230, 0.55), 0 16px 30px -16px rgba(30, 64, 196, 0.7);
+}
+.gp-is-evergreen .gift-page .xmas-btn--red:hover,
+.gp-is-evergreen .gp-bar .xmas-btn--red:hover { background: var(--royal-dark); }
+.gp-is-evergreen .gift-page .xmas-btn--paper { color: var(--navy-900); }
+.gp-is-evergreen .gift-page .xmas-kicker { color: var(--gp-accent-light); }
+
+.gift-page { --gp-pad: clamp(1.25rem, 4vw, 2.5rem); }
+.gp-wrap { position: relative; z-index: 1; max-width: 76rem; margin-inline: auto; padding-inline: var(--gp-pad); }
+.gp-section { position: relative; padding-block: clamp(4rem, 8vw, 7rem); }
+.gp-center { display: flex; justify-content: center; margin-top: clamp(2.25rem, 4vw, 3rem); }
+.gp-head { text-align: center; max-width: 44rem; margin: 0 auto clamp(2.25rem, 4vw, 3.5rem); }
+
+/* Headings: Besley italic, the gift-card voice. */
+.gp-h2 {
+  font-family: var(--xmas-display); font-style: var(--xmas-display-style); font-weight: 600; font-synthesis: none;
+  font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.08; letter-spacing: -0.01em;
+  color: var(--navy-900); text-wrap: balance;
+}
+.gp-h2--light { color: var(--xmas-ivory); }
+.gp-lead { margin-top: 1rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.6; color: #4B5563; }
+.gp-p { margin-top: 1rem; font-size: 1.02rem; line-height: 1.75; color: #374151; }
+
+/* ✦ between two gold hairlines, under every section heading. */
+.gp-rule { display: flex; align-items: center; justify-content: center; gap: 0.7rem; margin-top: 1rem; color: var(--gp-accent); }
+.gp-rule i { width: 3.25rem; height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
+.gp-rule i:last-child { transform: scaleX(-1); }
+.gp-rule .xmas-spark { width: 0.85rem; height: 0.85rem; }
+
+/* ===== 1. HERO ===== */
+.gp-hero { padding: clamp(7rem, 12vw, 9.5rem) 0 clamp(6rem, 9vw, 8rem); --xmas-tile: 380px; }
+/* Presents, trees, baubles: clearly there, only eased off behind the headline. */
+.gp-hero::before, .gp-final::before {
+  opacity: 0.22;
+  -webkit-mask-image: radial-gradient(ellipse 42% 55% at 26% 50%, rgba(0, 0, 0, 0.55), #000 100%);
+          mask-image: radial-gradient(ellipse 42% 55% at 26% 50%, rgba(0, 0, 0, 0.55), #000 100%);
+}
+@media (max-width: 1023px) {
+  .gp-hero::before, .gp-final::before {
+    -webkit-mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.6) 30%, rgba(0, 0, 0, 0.6) 60%, #000);
+            mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.6) 30%, rgba(0, 0, 0, 0.6) 60%, #000);
+  }
+}
+.gp-hero .xmas-snow i { --fall: 52rem; }
+/* Summit photo behind the hero copy, so the first screen on a phone (headline
+   only, the framed photo sits below the fold) still shows mountains. Dark photo
+   with the Christmas red kept as a glaze over it (client pick, 13 Dec 2026). */
+/* No line-art pattern or blended film grain over the photo: neither shows
+   through it, and the grain (mix-blend-mode over the falling snow) made iPhone
+   Safari re-blend the whole hero on every frame while scrolling. */
+.gp-hero--photo::before, .gp-hero--photo::after { display: none; }
+.gp-hero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: #1A0508; }
+.gp-hero__bg picture { display: contents; }
+.gp-hero__bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; opacity: 0.7; }
+.gp-hero__bg::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(40, 4, 9, 0.82) 0%, rgba(90, 10, 20, 0.5) 55%, rgba(90, 10, 20, 0.3) 100%),
+    linear-gradient(180deg, rgba(30, 3, 7, 0.4), transparent 35%);
+}
+/* Phone/tablet: the hero is tall (copy, then the framed photo), so the photo
+   only fills the first screen and melts into the red below it. The melt is a
+   plain gradient into a solid colour the section continues from (no
+   mask-image: cheaper for Safari to scroll). Fixed height, not svh/vh: iPhone
+   Safari re-measures viewport units when its toolbar shrinks on the first
+   scroll, which re-zoomed the photo. */
+@media (max-width: 1023px) {
+  .gp-hero--photo { background: linear-gradient(180deg, #3D0710 0, #3D0710 52rem, var(--xmas-red-dark) 66rem, var(--xmas-red) 100%); }
+  .gp-hero__bg { bottom: auto; height: min(100%, 52rem); }
+  .gp-hero__bg img { object-position: 50% 62%; }
+  .gp-hero__bg::after { background: linear-gradient(180deg, rgba(30, 3, 7, 0.6), rgba(70, 8, 16, 0.55) 45%, rgba(70, 8, 16, 0.8) 70%, #3D0710 100%); }
+}
+/* After Christmas (gp-is-evergreen) the same photo hero takes a navy glaze
+   instead of the red one, like the rest of the page. */
+.gp-is-evergreen .gp-hero__bg { background: #0B101C; }
+.gp-is-evergreen .gp-hero__bg::after {
+  background:
+    linear-gradient(90deg, rgba(10, 14, 26, 0.85) 0%, rgba(20, 27, 46, 0.55) 55%, rgba(20, 27, 46, 0.3) 100%),
+    linear-gradient(180deg, rgba(10, 14, 26, 0.4), transparent 35%);
+}
+@media (max-width: 1023px) {
+  .gp-is-evergreen .gp-hero--photo { background: linear-gradient(180deg, #141B2E 0, #141B2E 52rem, #0E1322 100%); }
+  .gp-is-evergreen .gp-hero__bg::after { background: linear-gradient(180deg, rgba(10, 14, 26, 0.6), rgba(20, 27, 46, 0.55) 45%, rgba(20, 27, 46, 0.8) 70%, #141B2E 100%); }
+}
+/* Touch screens: the closing red band keeps its grain, but unblended. */
+@media (hover: none) {
+  .gp-final.xmas-surface::after { mix-blend-mode: normal; opacity: 0.035; }
+}
+.gp-hero__grid { display: grid; gap: clamp(2.5rem, 5vw, 4rem); align-items: center; }
+@media (min-width: 1024px) { .gp-hero__grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); } }
+.gp-hero__title {
+  margin-top: 1.1rem;
+  font-family: var(--xmas-display); font-style: var(--xmas-display-style); font-weight: 600; font-synthesis: none;
+  font-size: clamp(2.3rem, 4.4vw, 3.6rem); line-height: 1.06; letter-spacing: -0.012em;
+  text-wrap: balance; text-shadow: 0 2px 24px rgba(60, 6, 12, 0.35);
+}
+.gp-hero__sub { margin-top: 1.25rem; max-width: 34rem; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.65; color: rgba(251, 246, 236, 0.86); }
+.gp-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 2rem; }
+.gp-hero__actions .xmas-btn { padding: 1.05rem 1.7rem; font-size: 1rem; }
+
+/* Christmas delivery deadline: a gold banner that out-shouts the red, with a
+   live day countdown and a slow shine sweeping across it. */
+.gp-deadline {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.85rem; margin-top: 1.75rem;
+  padding: 0.7rem 0.75rem 0.7rem 0.7rem; border-radius: 16px; max-width: 100%;
+  background: linear-gradient(135deg, #FBE7B4, #EBC57A 55%, #D9A852);
+  color: var(--xmas-red-deep); font-size: 1rem; line-height: 1.35;
+  box-shadow: 0 0 0 1px rgba(255, 240, 205, 0.6) inset, 0 16px 34px -14px rgba(30, 4, 8, 0.75), 0 0 40px -6px rgba(238, 209, 150, 0.45);
+}
+.gp-deadline::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-110%); animation: gp-shine 5.5s var(--ease-smooth) 1.2s infinite;
+}
+@keyframes gp-shine { 0%, 55% { transform: translateX(-110%); } 85%, 100% { transform: translateX(110%); } }
+.gp-deadline__icon { position: relative; display: grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--xmas-red); color: #FFF4DC; }
+.gp-deadline__icon::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--xmas-red); animation: gp-ping 2.2s ease-out infinite; }
+@keyframes gp-ping { 0% { transform: scale(1); opacity: 0.7; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
+.gp-deadline__icon svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.gp-deadline__text { flex: 1 1 14rem; font-weight: 500; }
+.gp-deadline__text strong { font-weight: 800; }
+.gp-deadline__count {
+  flex: none; padding: 0.4rem 0.75rem; border-radius: 10px;
+  background: var(--xmas-red-dark); color: #FFF1CF;
+  font-weight: 800; font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+}
+@media (max-width: 639.98px) { .gp-deadline__text { flex-basis: 10rem; } }
+
+/* Art: a printed summit photo with the gift card tied in front of it. */
+.gp-hero__art { position: relative; padding: 1rem 0 3.5rem 2.5rem; }
+.gp-print {
+  position: relative; margin: 0; padding: 0.7rem 0.7rem 2.6rem;
+  background: linear-gradient(170deg, #FFFDF8, var(--xmas-paper));
+  border-radius: 6px; transform: rotate(3deg);
+  box-shadow: 0 34px 60px -28px rgba(20, 2, 5, 0.9), 0 10px 22px -12px rgba(20, 2, 5, 0.55);
+  transition: transform 600ms var(--ease-spring);
+}
+.gp-print img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
+.gp-hero__art:hover .gp-print { transform: rotate(1.5deg) translateY(-4px); }
+.gp-hero__gift { position: absolute; left: 0; bottom: 0; width: min(64%, 21rem); }
+.gp-hero__gift .xmas-gift { width: 100%; transform: rotate(-7deg); }
+.gp-hero__art:hover .xmas-gift { transform: rotate(-5deg) translateY(-6px); }
+@media (max-width: 1023px) {
+  .gp-hero__art { max-width: 30rem; width: 100%; margin-inline: auto; padding: 0.5rem 0 3rem 1.5rem; }
+}
+/* Snowy ground into the next section. */
+.gp-hero__ground { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(2.5rem, 5vw, 4.5rem); z-index: 1; }
+.gp-is-evergreen .gp-hero__ground path { fill: var(--gp-ivory); }
+
+/* ===== 2. REVIEWS ===== */
+.gp-reviews { background: #FBF6EC; padding-top: clamp(2.5rem, 5vw, 4rem); }
+.gp-is-evergreen .gp-reviews { background: var(--gp-ivory); }
+.gp-reviews .rs-head { align-items: flex-end; }
+.gp-reviews .gp-h2 { text-align: left; font-size: clamp(1.85rem, 3.4vw, 2.6rem); }
+/* The swipe track bleeds to the screen edge — by this page's gutter, not the homepage's 1.5rem
+   (otherwise phones get a few px of sideways scroll). */
+@media (max-width: 1023.98px) {
+  .gp-reviews .rs-track { margin-inline: calc(-1 * var(--gp-pad)); padding-inline: var(--gp-pad); scroll-padding-inline: var(--gp-pad); }
+}
+@media (max-width: 639.98px) {
+  .gp-reviews .rs-head { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+}
+
+/* ===== 3. GUIDES ===== */
+.gp-guides { background: var(--surface); overflow: hidden; }
+.gp-is-xmas .gp-guides {
+  padding-top: clamp(6.5rem, 10vw, 9rem);
+  background:
+    radial-gradient(42% 55% at 0% 100%, rgba(201, 151, 63, 0.11), transparent 70%),
+    radial-gradient(38% 45% at 100% 12%, rgba(201, 151, 63, 0.09), transparent 70%),
+    #FFFCF6;
+}
+/* Faint gold sparkles scattered over the paper. */
+.gp-is-xmas .gp-guides::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='240' fill='%23C9973F'%3E%3Cpath d='M40 30l2.2 7.8L50 40l-7.8 2.2L40 50l-2.2-7.8L30 40l7.8-2.2Z' opacity='.55'/%3E%3Cpath d='M190 70l1.6 5.4L197 77l-5.4 1.6L190 84l-1.6-5.4L183 77l5.4-1.6Z' opacity='.45'/%3E%3Cpath d='M110 170l1.9 6.6L118.5 178.5l-6.6 1.9L110 187l-1.9-6.6L101.5 178.5l6.6-1.9Z' opacity='.5'/%3E%3Ccircle cx='140' cy='40' r='1.6' opacity='.5'/%3E%3Ccircle cx='230' cy='190' r='1.8' opacity='.45'/%3E%3Ccircle cx='60' cy='130' r='1.4' opacity='.4'/%3E%3Ccircle cx='210' cy='130' r='1.2' opacity='.35'/%3E%3Ccircle cx='20' cy='210' r='1.6' opacity='.4'/%3E%3C/svg%3E") 0 0 / 260px 240px;
+  -webkit-mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0.35) 55%, #000);
+          mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0.35) 55%, #000);
+}
+.gp-garland {
+  position: absolute; top: 0; left: 50%; width: max(100%, 1100px); height: auto; transform: translateX(-50%);
+  color: var(--xmas-gold); opacity: 0.6; pointer-events: none;
+}
+.gp-orn { transform-box: fill-box; transform-origin: 50% 0; animation: gp-sway 5.5s ease-in-out var(--dl, 0s) infinite alternate; }
+@keyframes gp-sway { from { transform: rotate(calc(var(--sw, 1) * -3deg)); } to { transform: rotate(calc(var(--sw, 1) * 3deg)); } }
+.gp-guides__grid { display: grid; gap: clamp(3rem, 6vw, 5.5rem); align-items: center; }
+@media (min-width: 1024px) { .gp-guides__grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); } }
+.gp-guides__photos { position: relative; min-height: clamp(21rem, 44vw, 30rem); max-width: 34rem; width: 100%; margin-inline: auto; }
+.gp-polaroid {
+  position: absolute; width: 62%; margin: 0; padding: 0.7rem 0.7rem 0;
+  background: #FFFDF8; border-radius: 4px;
+  box-shadow: 0 30px 50px -26px rgba(20, 27, 46, 0.55), 0 8px 18px -10px rgba(20, 27, 46, 0.3);
+  transition: transform 520ms var(--ease-spring);
+}
+.gp-polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+.gp-polaroid figcaption {
+  padding: 0.8rem 0 1rem; text-align: center;
+  font-family: var(--xmas-display); font-style: italic; font-weight: 500; font-size: 1.2rem; color: var(--navy-900);
+}
+.gp-polaroid--1 { left: 0; top: 0; transform: rotate(-5deg); z-index: 2; }
+.gp-polaroid--2 { right: 0; top: 22%; transform: rotate(4.5deg); z-index: 1; }
+.gp-guides__photos:hover .gp-polaroid--1 { transform: rotate(-6.5deg) translate(-6px, -4px); }
+.gp-guides__photos:hover .gp-polaroid--2 { transform: rotate(6deg) translate(6px, -4px); }
+.gp-polaroid__pin {
+  position: absolute; top: -0.9rem; left: 50%; width: 1.9rem; height: 1.9rem; margin-left: -0.95rem;
+  display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #F6DFA8, var(--gp-accent) 60%, #9C7226);
+  box-shadow: 0 4px 8px -2px rgba(20, 27, 46, 0.45); color: #fff;
+}
+.gp-polaroid__pin .xmas-spark { width: 0.85rem; height: 0.85rem; }
+.gp-guides__badge {
+  position: absolute; left: 6%; bottom: -2%; z-index: 3; width: clamp(5.5rem, 10vw, 7.5rem); height: auto;
+  border-radius: 50%; background: #fff; box-shadow: 0 18px 30px -16px rgba(20, 27, 46, 0.6);
+}
+.gp-guides__copy .gp-h2 { text-align: left; }
+.gp-guides__copy .gp-rule { justify-content: flex-start; }
+.gp-guides__copy .gp-rule i:first-child { display: none; }
+.gp-guides__lead { margin-top: 1.4rem; font-size: 1.2rem; line-height: 1.6; font-weight: 600; color: var(--navy-900); }
+.gp-quote {
+  position: relative; margin: 2rem 0 2.2rem; padding: 1.3rem 0 1.3rem 1.6rem;
+  border-left: 3px solid var(--gp-cta);
+}
+.gp-quote p {
+  font-family: var(--xmas-display); font-style: italic; font-weight: 500; font-synthesis: none;
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem); line-height: 1.35; color: var(--navy-900); text-wrap: pretty;
+}
+
+/* ===== 4. VIDEOS — the homepage block: heading + 5,0 score | three compact videos ===== */
+.gp-videos {
+  overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 100% 50%, rgba(123, 150, 201, 0.12), transparent 70%),
+    radial-gradient(40% 60% at 0% 0%, rgba(201, 151, 63, 0.08), transparent 70%),
+    linear-gradient(180deg, #FFFCF6, #FFFFFF 40%, #FBF7F0);
+}
+.gp-vids { display: grid; grid-template-areas: "intro" "videos" "cta"; row-gap: 2.75rem; }
+.gp-vids__intro { grid-area: intro; }
+.gp-vids__intro .gp-h2 { text-align: left; font-size: clamp(2rem, 3.4vw, 2.6rem); margin-bottom: 1.25rem; }
+.gp-vids__intro .rating-hero__score { font-family: var(--xmas-display); font-style: italic; font-weight: 600; }
+.gp-vids__row { grid-area: videos; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; width: 100%; max-width: 380px; margin-inline: auto; }
+.gp-vids__cta { grid-area: cta; text-align: center; }
+@media (min-width: 1024px) {
+  .gp-vids {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: ". videos" "intro videos" "cta videos" ". videos";
+    column-gap: clamp(3rem, 5vw, 5rem); row-gap: 2.25rem;
+  }
+  .gp-vids__row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; max-width: none; margin-inline: 0; }
+  .gp-vids__cta { text-align: left; }
+}
+
+/* ===== 5. HOW IT WORKS ===== */
+.gp-process { background: var(--gp-ivory); overflow: hidden; }
+.gp-steps { position: relative; max-width: 66rem; margin-inline: auto; }
+.gp-steps__watermark {
+  position: absolute; left: 50%; top: 50%; width: min(115%, 72rem); height: auto; z-index: 0;
+  transform: translate(-50%, -48%); color: var(--navy-900); opacity: 0.045; pointer-events: none;
+}
+/* Christmas: a fir built from stacked peaks under the summit star. */
+.gp-steps__watermark--tree { width: auto; height: 108%; color: var(--xmas-pine); opacity: 0.07; transform: translate(-50%, -47%); }
+.gp-steps__list { position: relative; z-index: 1; display: grid; gap: var(--gp-gap-y) var(--gp-gap-x); counter-reset: none; }
+@media (min-width: 900px) {
+  .gp-steps__list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "s1 s2" "s4 s3" "s5 ph"; }
+  .gp-step--1 { grid-area: s1; } .gp-step--2 { grid-area: s2; } .gp-step--3 { grid-area: s3; }
+  .gp-step--4 { grid-area: s4; } .gp-step--5 { grid-area: s5; } .gp-step--photo { grid-area: ph; }
+}
+.gp-step { position: relative; isolation: isolate; display: flex; transition-delay: calc(var(--i, 0) * 90ms); }
+/* Offset "shadow card" behind each card, as in the reference. */
+.gp-step::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 2.25rem;
+  transform: translate(-1.15rem, -1.15rem); background: rgba(20, 27, 46, 0.06);
+}
+.gp-step__card {
+  position: relative; flex: 1; border-radius: 2.25rem; padding: clamp(1.75rem, 3vw, 2.4rem);
+  color: var(--xmas-ivory);
+  background: radial-gradient(90% 70% at 15% 0%, rgba(123, 150, 201, 0.14), transparent 65%), linear-gradient(165deg, #1E2740, var(--navy-900) 60%, #10162A);
+  box-shadow: 0 30px 50px -30px rgba(20, 27, 46, 0.75), 0 10px 20px -14px rgba(20, 27, 46, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: transform 420ms var(--ease-spring);
+}
+.gp-step:hover .gp-step__card { transform: translateY(-4px); }
+.gp-step__num {
+  display: grid; place-items: center; width: 4.4rem; height: 4.4rem; border-radius: 50%;
+  font-family: var(--xmas-display); font-style: italic; font-weight: 600; font-size: 1.75rem; color: var(--xmas-red-deep);
+  background: radial-gradient(circle at 32% 28%, #FBE9BE, var(--gp-accent) 62%, #A57A2C);
+  box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.6), inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+}
+.gp-is-evergreen .gp-step__num { color: var(--navy-900); background: radial-gradient(circle at 32% 28%, #DCE5F6, var(--periwinkle) 65%, #5D78AE); }
+.gp-step__title {
+  margin-top: 1.15rem;
+  font-family: var(--xmas-display); font-style: italic; font-weight: 600; font-synthesis: none;
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.12; color: var(--gp-accent-light);
+}
+.gp-step__text { margin-top: 0.75rem; font-size: 1.02rem; line-height: 1.65; color: rgba(251, 246, 236, 0.84); max-width: 30rem; }
+.gp-step__photo { flex: 1; border-radius: 2.25rem; overflow: hidden; position: relative; min-height: 16rem; box-shadow: 0 30px 50px -30px rgba(20, 27, 46, 0.7); }
+.gp-step__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; transition: transform 900ms var(--ease-smooth); }
+.gp-step--photo:hover img { transform: scale(1.04); }
+/* Gift ribbon across the photo's corner. */
+.gp-step__photo::after {
+  content: ''; position: absolute; top: 1.6rem; right: -3.2rem; width: 12rem; height: 1.6rem; transform: rotate(45deg);
+  background: linear-gradient(180deg, #7A141C, #C42F38 40%, #A51E27 70%, #7A141C);
+  box-shadow: 0 6px 12px -4px rgba(40, 4, 8, 0.6);
+}
+.gp-is-evergreen .gp-step__photo::after { display: none; }
+
+/* Connectors: dashed garland (red + gold "lights"), from card centre to card centre. */
+.gp-link { position: absolute; z-index: -1; pointer-events: none; }
+.gp-link--right {
+  top: 50%; left: 100%; width: var(--gp-gap-x); height: 6px; margin-top: -3px;
+  background: repeating-linear-gradient(90deg, var(--xmas-red) 0 14px, transparent 14px 22px, var(--gp-accent) 22px 36px, transparent 36px 44px);
+}
+.gp-link--down {
+  left: 50%; top: 100%; height: var(--gp-gap-y); width: 6px; margin-left: -3px;
+  background: repeating-linear-gradient(180deg, var(--xmas-red) 0 14px, transparent 14px 22px, var(--gp-accent) 22px 36px, transparent 36px 44px);
+}
+.gp-is-evergreen .gp-link--right { background: repeating-linear-gradient(90deg, var(--navy-900) 0 16px, transparent 16px 26px); }
+.gp-is-evergreen .gp-link--down { background: repeating-linear-gradient(180deg, var(--navy-900) 0 16px, transparent 16px 26px); }
+@media (max-width: 899.98px) {
+  .gp-link { display: none; }
+  /* One column: a single vertical garland through the number badges. */
+  .gp-step:not(.gp-step--5):not(.gp-step--photo)::after {
+    content: ''; position: absolute; left: calc(clamp(1.75rem, 3vw, 2.4rem) + 2.2rem - 3px); top: 100%; width: 6px; height: var(--gp-gap-y); z-index: -1;
+    background: repeating-linear-gradient(180deg, var(--xmas-red) 0 12px, transparent 12px 19px, var(--gp-accent) 19px 31px, transparent 31px 38px);
+  }
+  .gp-is-evergreen .gp-step:not(.gp-step--5):not(.gp-step--photo)::after { background: repeating-linear-gradient(180deg, var(--navy-900) 0 14px, transparent 14px 22px); }
+  .gp-step::before { transform: translate(-0.6rem, -0.6rem); }
+  .gp-step__photo { min-height: 0; aspect-ratio: 4 / 3; }
+}
+
+/* ===== 6. "A ČO POTOM?" — the voucher as a certificate on pine, under a string of lights ===== */
+.gp-after { position: relative; isolation: isolate; background: linear-gradient(165deg, #26304A, var(--navy-900)); overflow: hidden; }
+.gp-after--pine {
+  padding-top: clamp(6.5rem, 10vw, 8.5rem);
+  background:
+    radial-gradient(70% 60% at 50% 55%, rgba(48, 110, 78, 0.55), transparent 70%),
+    radial-gradient(60% 50% at 50% 0%, rgba(242, 199, 107, 0.12), transparent 70%),
+    linear-gradient(180deg, #17402D, var(--xmas-pine) 40%, var(--xmas-pine-dark));
+}
+.gp-lights { position: absolute; top: -4px; left: 50%; width: max(100%, 1100px); height: auto; transform: translateX(-50%); z-index: 0; pointer-events: none; }
+.gp-bulb-glow { opacity: 0.3; filter: blur(5px); animation: gp-twinkle 3s ease-in-out var(--dl, 0s) infinite alternate; }
+@keyframes gp-twinkle { from { opacity: 0.12; } to { opacity: 0.5; } }
+/* Warm out-of-focus lights drifting behind the certificate. */
+.gp-after__glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.gp-after__glow i { position: absolute; border-radius: 50%; animation: gp-drift 16s ease-in-out infinite alternate; }
+.gp-after__glow i:nth-child(1) { width: 26rem; height: 26rem; left: -8rem; top: 18%; background: radial-gradient(circle, rgba(242, 199, 107, 0.16), transparent 65%); }
+.gp-after__glow i:nth-child(2) { width: 22rem; height: 22rem; right: -6rem; top: 8%; background: radial-gradient(circle, rgba(224, 71, 79, 0.14), transparent 65%); animation-delay: -5s; }
+.gp-after__glow i:nth-child(3) { width: 30rem; height: 30rem; right: 8%; bottom: -12rem; background: radial-gradient(circle, rgba(242, 199, 107, 0.12), transparent 65%); animation-delay: -9s; }
+.gp-after__glow i:nth-child(4) { width: 16rem; height: 16rem; left: 18%; bottom: -4rem; background: radial-gradient(circle, rgba(255, 241, 207, 0.1), transparent 65%); animation-delay: -3s; }
+@keyframes gp-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(2.5rem, -1.5rem, 0); } }
+.gp-is-evergreen .gp-after__glow i:nth-child(2) { background: radial-gradient(circle, rgba(123, 150, 201, 0.16), transparent 65%); }
+
+/* The open card. Desktop: two pages, the left one turned slightly towards us
+   (a card standing half-open), a crease shadow on both sides of the fold.
+   Phones: the voucher page sits on top of the text page. */
+.gp-card {
+  position: relative; display: grid; max-width: 66rem; margin-inline: auto;
+  filter: drop-shadow(0 40px 46px rgba(3, 12, 8, 0.55)) drop-shadow(0 10px 14px rgba(3, 12, 8, 0.35));
+}
+@media (min-width: 900px) { .gp-card { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); perspective: 2200px; } }
+.gp-card__left {
+  position: relative; display: grid; place-items: center; min-height: 17rem;
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: 10px 10px 0 0; --xmas-tile: 300px;
+}
+.gp-card__left::before { opacity: 0.16; }
+.gp-card__left .xmas-gift { width: min(100%, 21rem); transform: rotate(-6deg); transition: transform 600ms var(--ease-spring); }
+.gp-card:hover .gp-card__left .xmas-gift { transform: rotate(-4deg) translateY(-6px); }
+/* Photo-corner mounts holding the voucher on the page. */
+.gp-card__corner { position: absolute; z-index: 2; width: 2.4rem; height: 2.4rem; pointer-events: none; }
+.gp-card__corner--tl { top: 1rem; left: 1rem; border-top: 2px solid rgba(238, 209, 150, 0.7); border-left: 2px solid rgba(238, 209, 150, 0.7); border-radius: 4px 0 0 0; }
+.gp-card__corner--br { right: 1rem; bottom: 1rem; border-right: 2px solid rgba(238, 209, 150, 0.7); border-bottom: 2px solid rgba(238, 209, 150, 0.7); border-radius: 0 0 4px 0; }
+.gp-card__right {
+  position: relative; border-radius: 0 0 10px 10px;
+  padding: clamp(2rem, 4.5vw, 3.4rem) clamp(1.5rem, 4.5vw, 3.6rem) clamp(2rem, 4vw, 3rem);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.07), transparent 1.4rem),
+    radial-gradient(90% 70% at 70% 0%, rgba(255, 255, 255, 0.85), transparent 70%),
+    linear-gradient(170deg, #FFFDF7, var(--xmas-paper));
+}
+@media (min-width: 900px) {
+  .gp-card__left { border-radius: 10px 0 0 10px; transform-origin: 100% 50%; transform: rotateY(7deg); min-height: 0; }
+  /* Crease: both pages darken towards the fold. */
+  .gp-card__left::after { mix-blend-mode: normal; opacity: 1; background: linear-gradient(90deg, transparent 78%, rgba(20, 2, 5, 0.38)); }
+  .gp-card__right { border-radius: 0 10px 10px 0; background:
+    linear-gradient(90deg, rgba(60, 40, 10, 0.16), transparent 2.2rem),
+    radial-gradient(90% 70% at 70% 0%, rgba(255, 255, 255, 0.85), transparent 70%),
+    linear-gradient(170deg, #FFFDF7, var(--xmas-paper)); }
+}
+.gp-card__title {
+  font-family: var(--xmas-display); font-style: italic; font-weight: 600; font-synthesis: none;
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem); line-height: 1.1; letter-spacing: -0.01em; color: var(--xmas-red-dark); text-wrap: balance;
+}
+.gp-card__title::after { content: ''; display: block; width: 3.5rem; height: 2px; margin-top: 1rem; background: var(--xmas-gold); border-radius: 2px; }
+.gp-card__list { margin-top: 1.4rem; }
+.gp-card__item { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 1.1rem; align-items: start; padding: 1.15rem 0; }
+.gp-card__item + .gp-card__item { border-top: 1px solid rgba(143, 100, 32, 0.2); }
+.gp-card__icon { width: 3.25rem; height: 3.25rem; fill: none; stroke: var(--xmas-red-dark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gp-card__icon .f { fill: rgba(201, 151, 63, 0.3); stroke: none; }
+.gp-card__icon .d { fill: var(--xmas-red-dark); stroke: none; }
+.gp-card__q {
+  font-family: var(--xmas-display); font-style: italic; font-weight: 600; font-synthesis: none;
+  font-size: clamp(1.2rem, 1.8vw, 1.35rem); line-height: 1.2; color: var(--navy-900);
+}
+.gp-card__a { margin-top: 0.35rem; font-size: 1rem; line-height: 1.6; color: #4A4034; }
+.gp-after .gp-center { margin-top: clamp(2.75rem, 5vw, 3.5rem); }
+.gp-is-evergreen .gp-card__title { color: var(--navy-900); }
+.gp-is-evergreen .gp-card__icon { stroke: var(--royal); }
+.gp-is-evergreen .gp-card__icon .d { fill: var(--royal); }
+
+/* ===== 7. FAQ ===== */
+.gp-faq { background: var(--gp-ivory); }
+.gp-faq__wrap { max-width: 52rem; }
+.gp-faq__list { display: flex; flex-direction: column; gap: 0.8rem; }
+.gp-faq__item {
+  background: #fff; border-radius: 18px; padding-inline: 1.5rem;
+  box-shadow: 0 14px 30px -22px rgba(20, 27, 46, 0.45), 0 2px 6px -3px rgba(20, 27, 46, 0.12), inset 0 0 0 1px rgba(20, 27, 46, 0.05);
+}
+.gp-faq__q {
+  width: 100%; display: flex; align-items: center; gap: 1rem; padding: 1.25rem 0; text-align: left;
+  font-family: var(--xmas-text); font-weight: 700; font-size: 1.03rem; color: var(--navy-900);
+  transition: color 200ms var(--ease-smooth);
+}
+.gp-faq__q:hover { color: var(--gp-cta); }
+.gp-faq__q:active { opacity: 0.8; }
+.gp-faq__q:focus-visible { outline: 2px solid var(--gp-cta); outline-offset: 4px; border-radius: 6px; }
+.gp-faq__n { flex: none; width: 2rem; font-family: var(--xmas-display); font-style: italic; font-weight: 600; color: var(--gp-accent-ink); }
+.gp-faq__chev { width: 1.25rem; height: 1.25rem; flex: none; fill: currentColor; color: var(--gp-cta); transition: transform 320ms var(--ease-smooth); }
+.gp-faq__a { padding: 0 2rem 1.4rem 3rem; color: #4B5563; line-height: 1.7; }
+@media (max-width: 639.98px) { .gp-faq__a { padding-left: 0; padding-right: 0; } }
+.gp-peaks { margin-top: 0.9rem; display: grid; gap: 0.4rem; }
+@media (min-width: 640px) { .gp-peaks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 1rem; } }
+.gp-peaks a {
+  display: flex; justify-content: space-between; gap: 0.75rem; align-items: baseline;
+  padding: 0.55rem 0.8rem; border-radius: 10px; background: var(--gp-ivory);
+  font-weight: 600; color: var(--navy-900); text-decoration: none;
+  transition: background-color 200ms var(--ease-smooth), color 200ms var(--ease-smooth);
+}
+.gp-peaks a:hover { background: #F1E6D2; color: var(--gp-cta); }
+.gp-peaks a:active { opacity: 0.8; }
+.gp-peaks a:focus-visible { outline: 2px solid var(--gp-cta); outline-offset: 2px; }
+.gp-peaks__price { font-weight: 500; font-size: 0.88rem; color: var(--gp-accent-ink); white-space: nowrap; }
+
+/* ===== 8. FINAL BAND ===== */
+.gp-final { padding-block: clamp(4.5rem, 8vw, 7rem); --xmas-tile: 380px; }
+.gp-final .xmas-snow i { --fall: 40rem; }
+.gp-final__grid { display: grid; gap: 3rem; align-items: center; }
+@media (min-width: 1024px) { .gp-final__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 4rem; } }
+.gp-final__title {
+  margin-top: 1rem;
+  font-family: var(--xmas-display); font-style: italic; font-weight: 600; font-synthesis: none;
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem); line-height: 1.08; text-wrap: balance;
+  text-shadow: 0 2px 22px rgba(60, 6, 12, 0.35);
+}
+.gp-final__body { margin-top: 1.1rem; max-width: 34rem; font-size: 1.08rem; line-height: 1.7; color: rgba(251, 246, 236, 0.86); }
+.gp-final__art { display: flex; justify-content: center; }
+.gp-final__art .xmas-gift { width: min(100%, 25rem); }
+
+/* ===== MOBILE STICKY BAR ===== */
+.gp-bar__info { display: flex; flex-direction: column; line-height: 1.15; }
+.gp-bar__kicker { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.gp-bar__price { font-family: var(--xmas-display); font-style: italic; font-weight: 600; font-size: 1.15rem; color: var(--navy-900); }
+.gp-bar .xmas-btn { font-family: var(--xmas-text); }
+@media (max-width: 359.98px) { .gp-bar .xmas-btn svg { display: none; } }
+
+/* Header over the red hero: same treatment as over a tour photo. */
+.gp-body #site-header:not(.is-scrolled) { background: linear-gradient(180deg, rgba(40, 4, 8, 0.28), transparent); }
+.gp-is-evergreen #site-header:not(.is-scrolled) { background: linear-gradient(180deg, rgba(8, 12, 24, 0.3), transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gp-print, .gp-polaroid, .gp-step__card, .gp-card__left .xmas-gift, .gp-step__photo img, .gp-hero__gift .xmas-gift { transition: none; }
+  .gp-orn, .gp-bulb-glow, .gp-after__glow i, .gp-deadline::after, .gp-deadline__icon::before { animation: none; }
+}

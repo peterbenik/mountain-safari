@@ -266,6 +266,8 @@
     return `<span class="photo-mosaic__more">${PHOTOS_ICON}<span>${esc(label || ui().photosAllLabel)} (${n})</span></span>`;
   }
 
+  // Tiles show `thumb` when an entry has one (small copy for the 80–190px tiles);
+  // the lightbox always opens the full `src`.
   function photoMosaic(images) {
     const list = visibleImages(images);
     if (!list.length) return '';
@@ -279,7 +281,7 @@
           const lead = i === 0;
           return `
           <button type="button" class="photo-mosaic__tile${lead ? ' photo-mosaic__tile--lead' : ''}" data-gallery-index="${i}"${more ? ` aria-label="${esc(fill(u.photosAllAria, { n }))}"` : ''}>
-            <img src="${esc(imgUrl(img.src))}" alt="${more ? '' : esc(img.alt || '')}" loading="lazy" decoding="async" width="${lead ? 1200 : 600}" height="${lead ? 800 : 600}" />
+            <img src="${esc(imgUrl(img.thumb || img.src))}" alt="${more ? '' : esc(img.alt || '')}" loading="lazy" decoding="async" width="${lead ? 1200 : 600}" height="${lead ? 800 : 600}" />
             ${more ? allPhotosOverlay(n) : ''}
           </button>`;
         }).join('')}

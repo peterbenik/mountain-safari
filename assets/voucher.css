@@ -139,6 +139,9 @@
 
 /* ===== 1. HERO TICKET (homepage, above the H1) ===== */
 .voucher-hero-slot:not(:empty) { display: flex; justify-content: center; margin-bottom: 1.5rem; }
+/* Tour pages: left-aligned under the breadcrumb, phones/tablets only (the desktop booking card has its own ticket). */
+.voucher-hero-slot.tour-hero__voucher:not(:empty) { justify-content: flex-start; margin-bottom: 1.1rem; }
+@media (min-width: 1024px) { .voucher-hero-slot.tour-hero__voucher { display: none; } }
 .xmas-ticket {
   display: inline-flex; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
   color: inherit; text-decoration: none;
@@ -296,17 +299,47 @@
 }
 .xmas-callout__body { font-size: 0.86rem; line-height: 1.5; color: rgba(251, 246, 236, 0.82); margin-top: 0.3rem; }
 /* Phones: the button sits under the text; wider: one row with the stub. */
-.xmas-callout__paper > .xmas-btn { grid-column: 2; justify-self: start; }
+.xmas-callout__actions { grid-column: 2; justify-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; }
 @media (min-width: 640px) {
   .xmas-callout__paper { grid-template-columns: var(--cut) minmax(0, 1fr) auto; }
   .xmas-callout__stub { grid-row: auto; }
-  .xmas-callout__paper > .xmas-btn { grid-column: auto; }
+  .xmas-callout__actions { grid-column: auto; flex-direction: column; align-items: center; gap: 0.55rem; }
 }
+
+/* "Ako to funguje →" — quiet text link from the band / callouts to the gift page. */
+.xmas-pagelink {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-family: var(--xmas-text); font-weight: 600; font-size: 0.9rem; color: var(--xmas-ivory);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(238, 209, 150, 0.5);
+  transition: color 200ms var(--ease-smooth), text-decoration-color 200ms var(--ease-smooth);
+}
+.xmas-callout .xmas-pagelink { font-size: 0.8rem; }
+.xmas-pagelink svg { width: 1rem; height: 1rem; fill: currentColor; transition: transform 260ms var(--ease-spring); }
+.xmas-pagelink:hover { color: #fff; text-decoration-color: var(--xmas-gold-light); }
+.xmas-pagelink:hover svg { transform: translateX(3px); }
+.xmas-pagelink:active svg { transform: translateX(1px); }
+.xmas-pagelink:focus-visible { outline: 2px solid var(--xmas-gold-light); outline-offset: 3px; border-radius: 4px; }
+
+/* After Christmas the gift page keeps selling vouchers: same components in the
+   brand's navy, without the wrapping-paper pattern. */
+.xmas-surface--evergreen {
+  background:
+    radial-gradient(70% 90% at 18% 0%, rgba(123, 150, 201, 0.28), transparent 62%),
+    radial-gradient(60% 80% at 92% 100%, rgba(8, 12, 24, 0.6), transparent 65%),
+    linear-gradient(160deg, #26304A 0%, var(--navy-900) 55%, #0E1322 100%);
+}
+.xmas-surface--evergreen::before { display: none; }
 
 /* ===== 4. MODAL (exit-intent pitch / voucher form / success) ===== */
 .xmas-backdrop {
   position: fixed; inset: 0; z-index: 90;
   display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+/* The dim layer overscans the viewport. iOS 26 Safari lays fixed elements out
+   below its floating status/URL bar, so an `inset: 0` scrim left a strip of
+   live page at the top that Safari's bar then smeared/mirrored (13 Dec 2026). */
+.xmas-backdrop::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -40vh; bottom: -40vh; z-index: -1;
   background: rgba(30, 5, 9, 0.62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
 }
 .xmas-modal {
@@ -369,6 +402,22 @@
 .xmas-input:focus-visible { outline: none; border-color: var(--xmas-red); box-shadow: 0 0 0 3px rgba(165, 30, 39, 0.15); border-radius: 10px; }
 textarea.xmas-input { resize: none; }
 .xmas-form .field-error { margin-top: 0.3rem; }
+/* Price box under "Poukaz na / Pre koľko osôb". */
+.xmas-price {
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0.15rem 1rem;
+  padding: 0.7rem 0.95rem; border-radius: 12px;
+  background: linear-gradient(135deg, #FFF9EC, #F7EBD0);
+  border: 1px solid rgba(201, 151, 63, 0.45);
+  box-shadow: 0 6px 16px -10px rgba(143, 100, 32, 0.45);
+}
+.xmas-price[hidden] { display: none; }
+.xmas-price__label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--xmas-gold-ink); }
+.xmas-price__value {
+  grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: right;
+  font-family: var(--xmas-display); font-style: italic; font-weight: 600; font-size: 1.05rem; line-height: 1.2; color: var(--xmas-red-dark);
+}
+.xmas-price.is-exact .xmas-price__value { font-size: 1.6rem; }
+.xmas-price__note { grid-column: 1; font-size: 0.85rem; color: var(--muted); }
 .xmas-form__banner { color: #B3261E; font-size: 0.85rem; }
 .xmas-form__foot { margin-top: 0.35rem; display: grid; gap: 0.7rem; justify-items: center; }
 .xmas-form .spinner { border-color: rgba(251, 246, 236, 0.4); border-top-color: var(--xmas-ivory); }

@@ -11,6 +11,7 @@ module.exports = {
     './assets/tour.js',
     './assets/trust.js',
     './assets/voucher.js',
+    './assets/gift-page.js',
     './content.js',
     './content.pl.js',
     './tury/*.html',

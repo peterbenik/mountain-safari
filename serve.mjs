@@ -27,6 +27,8 @@ const server = http.createServer((req, res) => {
   let filePath = decodeURIComponent(req.url.split('?')[0]);
   if (filePath.endsWith('/')) filePath += 'index.html';
   filePath = path.join(__dirname, filePath);
+  // Like Netlify: /darcekovy-poukaz serves darcekovy-poukaz.html.
+  if (!path.extname(filePath) && !fs.existsSync(filePath) && fs.existsSync(filePath + '.html')) filePath += '.html';
 
   fs.readFile(filePath, (err, data) => {
     if (err) {

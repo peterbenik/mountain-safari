@@ -90,6 +90,9 @@
 
   /* ===== LANGUAGE SWITCHER (SK | PL) — same path-prefix swap as main.js ===== */
   function langCounterpartUrl(targetLang) {
+    // Standalone pages (the gift-voucher page) have differently named twins per
+    // language; the build stamps the map into the page as window.MS_PAGE_ALT.
+    if (window.MS_PAGE) return SITE_ROOT + ((window.MS_PAGE_ALT || {})[targetLang] || (targetLang === 'pl' ? 'pl/' : ''));
     const here = window.location.pathname;
     let rel = here.startsWith(SITE_ROOT) ? here.slice(SITE_ROOT.length) : here.replace(/^\//, '');
     const isPl = rel === 'pl' || rel.startsWith('pl/');
@@ -113,7 +116,23 @@
     const el = (id) => document.getElementById(id);
     if (el('nav-links')) el('nav-links').innerHTML = nav.links.map((l) => `<a href="${navHref(l.href)}" class="nav-link font-medium text-sm">${escapeHtml(l.label)}</a>`).join('');
     if (el('mobile-nav-links')) el('mobile-nav-links').innerHTML = nav.links.map((l) => `<a href="${navHref(l.href)}" class="font-display font-semibold text-lg text-navy900">${escapeHtml(l.label)}</a>`).join('');
-    if (el('footer-nav-links')) el('footer-nav-links').innerHTML = nav.links.map((l) => `<a href="${navHref(l.href)}" class="text-cream/70 hover:text-periwinkle text-sm transition-colors">${escapeHtml(l.label)}</a>`).join('');
+    if (el('footer-nav-links')) el('footer-nav-links').innerHTML = nav.links.concat(nav.footerExtra || []).map((l) => `<a href="${navHref(l.href)}" class="text-cream/70 hover:text-periwinkle text-sm transition-colors">${escapeHtml(l.label)}</a>`).join('');
+  }
+  /* "Poukaz" header button + mobile-menu entry (nav.giftLink, SK only). On the
+     gift page itself both open the voucher form (voucher.js handles
+     [data-xmas-open]) instead of reloading the page. */
+  const GIFT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4.2" rx="1"/><path d="M5 12.2v7.3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.3"/><path d="M12 8v12.5"/><path d="M12 8c-1.6-3.6-5.6-4.1-5.6-1.6C6.4 7.9 9.9 8 12 8Zm0 0c1.6-3.6 5.6-4.1 5.6-1.6C17.6 7.9 14.1 8 12 8Z"/></svg>';
+  function renderGiftLink() {
+    const g = content.nav.giftLink;
+    if (!g) return;
+    const onGiftPage = window.MS_PAGE === 'poukaz';
+    const tag = (cls, label, where) => (onGiftPage
+      ? `<button type="button" class="${cls}" data-xmas-open="landing_${where}">${GIFT_SVG}<span>${escapeHtml(label)}</span></button>`
+      : `<a href="${g.href}" class="${cls}" data-xmas-page="${where}">${GIFT_SVG}<span>${escapeHtml(label)}</span></a>`);
+    const cta = document.querySelector('#site-header .nav-cta');
+    if (cta) cta.insertAdjacentHTML('beforebegin', tag('btn-pill nav-cta nav-gift shrink-0', g.label, 'header'));
+    const menu = document.getElementById('mobile-nav-links');
+    if (menu) menu.insertAdjacentHTML('beforeend', tag('mobile-gift-link font-display font-semibold text-lg', g.menuLabel || g.label, 'menu'));
   }
   const header = document.getElementById('site-header');
   function updateHeaderScrollState() { header.classList.toggle('is-scrolled', window.scrollY > 40); }
@@ -142,6 +161,8 @@
   hamburgerBtn.addEventListener('click', openMobileMenu);
   mobileMenuClose.addEventListener('click', closeMobileMenu);
   mobileMenuBackdrop.addEventListener('click', closeMobileMenu);
+  // Gift page: the menu's "Darčekový poukaz" opens the voucher form — close the menu under it.
+  mobileMenu.addEventListener('click', (e) => { if (e.target.closest('[data-xmas-open]')) closeMobileMenu(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mobileMenu.hidden) closeMobileMenu(); });
 
   /* ===== OVERLAY MANAGER (shared by modal + lightbox) ===== */
@@ -641,8 +662,10 @@
   // which is already true today. Flagged to the client as a photo to replace.
   function cardSrcset(src) {
     if (!src || /^https?:/i.test(src) || !/\.webp$/i.test(src)) return '';
-    const at = (w) => imgUrl(src.replace(/\.webp$/i, `-${w}.webp`));
-    return ` srcset="${at(720)} 720w, ${at(960)} 960w, ${imgUrl(src)} 1440w"` +
+    // Spaces escaped: in srcset a bare space ends the URL ("Mont blanc", "Ortler - HINTERGRAT").
+    const sq = (x) => imgUrl(x).replace(/ /g, '%20');
+    const at = (w) => sq(src.replace(/\.webp$/i, `-${w}.webp`));
+    return ` srcset="${at(720)} 720w, ${at(960)} 960w, ${sq(src)} 1440w"` +
            ` sizes="(min-width:1024px) 380px, (min-width:640px) 45vw, calc(100vw - 3rem)"`;
   }
 
@@ -704,6 +727,8 @@
             <span aria-hidden="true">/</span>
             <span class="text-cream">${escapeHtml(tour.name)}</span>
           </nav>
+          <!-- Seasonal voucher ticket (assets/voucher.js), below lg only — on desktop the booking card carries one; empty outside the promo -->
+          <div class="voucher-hero-slot tour-hero__voucher" data-voucher-hero="tour_hero" data-tour-id="${escapeHtml(tour.id)}"></div>
           <h1 class="hero-copy-shadow font-display font-extrabold text-cream text-4xl sm:text-5xl lg:text-6xl leading-[0.98] heading-tight max-w-3xl reveal">${escapeHtml(tour.name)}</h1>
           <div class="tour-hero__rating reveal">${window.MSTrust.ratingChip({ href: '#recenzie' })}</div>
           <div class="tour-hero__meta flex flex-wrap items-center gap-3 mt-6 text-cream reveal">
@@ -820,16 +845,21 @@
 
   /* ===== INIT ===== */
   function init() {
-    if (!tour) { console.error('[MS] Unknown tour id:', window.MS_TOUR_ID); return; }
+    // Non-tour pages built on this shell (window.MS_PAGE, e.g. the gift-voucher
+    // page) get the shared chrome and render their own body via MS_RENDER_PAGE.
+    const pageRender = !tour && window.MS_PAGE && typeof window.MS_RENDER_PAGE === 'function' ? window.MS_RENDER_PAGE : null;
+    if (!tour && !pageRender) { console.error('[MS] Unknown tour id:', window.MS_TOUR_ID); return; }
     window.MSTrust.init({ content, imgUrl });
     hydrateContent();
     renderNavLinks();
+    renderGiftLink();
     renderLangSwitcher();
     renderFooter();
     populateTourSelect();
     populatePeopleSelect();
     tourSelect.addEventListener('change', () => populatePeopleSelect(tourSelect.value));
-    renderTourDetail();
+    if (pageRender) pageRender({ content, imgUrl, escapeHtml });
+    else renderTourDetail();
     initWhatsapp();
     updateHeaderScrollState();
     initScrollReveal();

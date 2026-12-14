@@ -29,6 +29,7 @@ const PUBLISH = [
   'thank-you.html',
   'ochrana-osobnych-udajov.html',
   'impressum.html',
+  'darcekovy-poukaz.html',
   'main.js',
   'content.js',
   'reviews.js',
@@ -106,7 +107,10 @@ for (const file of ['content.js', 'content.pl.js']) {
   }
   // Marketing copy still waiting for the client is written as "[…]"; an enabled
   // promo must not reach the live site with those placeholders on show.
-  const placeholders = promo && promo.enabled ? JSON.stringify(promo).match(/"\[[^"\]]*\]"/g) : null;
+  // The gift page and the voucher thank-you wording ride on the same switch.
+  const C = loadBrowserData(file).MS_CONTENT || {};
+  const promoCopy = { promo, page: C.voucherPage, thankYou: C.thankYou && C.thankYou.voucher };
+  const placeholders = promo && promo.enabled ? JSON.stringify(promoCopy).match(/\[[^\]"]+\]/g) : null;
   if (placeholders) {
     throw new Error(`REFUSING TO PUBLISH: ${file} voucherPromo still has ${placeholders.length} [placeholder] text(s), e.g. ${placeholders[0]}. ` +
       'Replace them with the client\'s copy, or set enabled: false.');

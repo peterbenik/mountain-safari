@@ -208,7 +208,7 @@ function testResend() {
 
    Reports the version plus whether the commission tabs exist. No customer data,
    no side effects — safe to call any time. */
-const CODE_VERSION = '2026-12-03-voucher-4';
+const CODE_VERSION = '2026-12-13-voucher-6';
 
 function doGet() {
   let priceSheet = null, commissionSheet = null, leadCols = null, leadHeader = null, err = null;
@@ -251,11 +251,11 @@ function doGet() {
    briefing.
    E-mails (client's call, 3 Dec): the owner notification is festive on
    purpose (red header, 🎁) so voucher leads stand out from bookings; the
-   customer e-mail keeps the plain layout and wording but in Christmas red,
-   with "Vianočný darček" in the subject. A festive layout raises the odds of
-   Gmail's Promotions tab — dragging one to Primary trains an inbox.
-   PLACEHOLDER COPY in the customer e-mail: confirm wording with the client
-   before this version is deployed. */
+   customer e-mail keeps the plain layout in Christmas red, with a neutral
+   "Darčekový poukaz" subject (the page stays up after Christmas). A festive
+   layout raises the odds of Gmail's Promotions tab — dragging one to Primary
+   trains an inbox. Customer copy (SK + PL by `jazyk`) written 13 Dec for the
+   client to review before this version is deployed. */
 
 // Sheets turns a leading = + - @ into a formula; free text must stay text.
 function asText(v) {
@@ -310,6 +310,7 @@ function handleVoucher(data) {
   const note = [
     data.preKoho ? 'Pre koho: ' + data.preKoho : '',
     data.sprava ? (data.preKoho ? 'Venovanie: ' : '') + data.sprava : '',
+    data.zdroj ? 'Zdroj: ' + data.zdroj : '', // where on the site it was ordered (voucher page, homepage band, …)
   ].filter(Boolean).join('\n');
   sheet.appendRow([
     new Date(),
@@ -345,6 +346,7 @@ function handleVoucher(data) {
     ['Počet osôb', pocetOsob],
     ['Pre koho', preKoho],
     ['Venovanie / poznámka', sprava],
+    ['Odkiaľ', escapeHtml(data.zdroj) || '—'],
   ];
 
   const sendErrors = [];
@@ -370,37 +372,77 @@ function handleVoucher(data) {
   if (data.email) {
     const waLink = 'https://wa.me/' + WHATSAPP_PHONE;
     const P = 'margin:0 0 14px;';
+    // Customer copy, written 13 Dec 2026 for the client to review; Polish for orders
+    // from /pl/ (jazyk: "pl", draft translation like the rest of the PL site).
+    const T = data.jazyk === 'pl' ? {
+      subject: 'Bon podarunkowy: otrzymaliśmy Twoje zapytanie — ',
+      hello: 'Dzień dobry',
+      intro: 'dziękujemy, że chcesz podarować przeżycie w górach. Twoje zapytanie o bon podarunkowy zostało przyjęte.',
+      box: 'Twoje zapytanie', forTour: 'Bon na', people: 'Liczba osób', recipient: 'Dla kogo',
+      next: 'Co dalej',
+      steps: [
+        'W ciągu 24 godzin zadzwonimy albo napiszemy. Ustalimy, jak przebiegnie płatność, i odpowiemy na wszystkie pytania. Cenę znasz z góry, bez niespodzianek.',
+        'Następnie wyślemy Ci bon w PDF na e-mail, gotowy do podarowania. Możesz go wydrukować albo wysłać przez telefon, jak Ci wygodnie.',
+        'Kiedy obdarowany będzie chciał ruszyć w góry, wystarczy, że się do nas odezwie. Razem dopasujemy termin do pogody i jego kondycji.',
+      ],
+      question: 'Masz pytanie? Odpowiedz na tego e-maila albo napisz do nas na WhatsApp:',
+      closing: 'Cieszymy się, że zabierzemy Twoją bliską osobę w góry.',
+      regards: 'Pozdrawiamy,', team: 'Anton i Štefan',
+    } : {
+      subject: 'Darčekový poukaz: prijali sme váš dopyt — ',
+      hello: 'Zdravím',
+      intro: 'ďakujeme, že darujete zážitok v horách. Váš dopyt na darčekový poukaz sme prijali.',
+      box: 'Váš dopyt', forTour: 'Poukaz na', people: 'Počet osôb', recipient: 'Pre koho',
+      next: 'Čo bude ďalej',
+      steps: [
+        'Do 24 hodín vám zavoláme alebo napíšeme. Povieme si, ako prebehne platba, a odpovieme na všetko, čo vás zaujíma. Cenu viete dopredu, žiadne prekvapenia.',
+        'Potom vám pošleme poukaz v PDF na e-mail, pripravený na darovanie. Vytlačíte ho alebo ho pošlete cez telefón, ako vám to vyhovuje.',
+        'Keď bude obdarovaný chcieť vyraziť, stačí, keď sa nám ozve. Termín spolu doladíme podľa počasia aj jeho kondície.',
+      ],
+      question: 'Ak máte otázku, odpovedzte na tento e-mail alebo nám napíšte na WhatsApp:',
+      closing: 'Tešíme sa, že vášho blízkeho vezmeme do hôr.',
+      regards: 'S pozdravom,', team: 'Anton a Štefan',
+    };
+    const line = (label, value) => '<div style="margin:0 0 4px;font-size:15px;"><span style="color:' + BRAND.muted + ';">' + label + ': </span><b>' + value + '</b></div>';
     const summary =
       '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:separate;margin:0 0 20px;background:' + BRAND.cream + ';border-left:3px solid ' + BRAND.xmasRed + ';border-radius:4px;">' +
         '<tr><td style="padding:16px 18px;">' +
-          '<div style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:' + BRAND.muted + ';">Váš dopyt</div>' +
-          '<div style="margin:0 0 4px;font-size:15px;"><span style="color:' + BRAND.muted + ';">Poukaz na: </span><b>' + poukaz + '</b></div>' +
-          (pocetOsob !== '—' ? '<div style="margin:0 0 4px;font-size:15px;"><span style="color:' + BRAND.muted + ';">Počet osôb: </span><b>' + pocetOsob + '</b></div>' : '') +
-          (preKoho !== '—' ? '<div style="margin:0;font-size:15px;"><span style="color:' + BRAND.muted + ';">Pre koho: </span><b>' + preKoho + '</b></div>' : '') +
+          '<div style="margin:0 0 8px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:' + BRAND.muted + ';">' + T.box + '</div>' +
+          line(T.forTour, poukaz) +
+          (pocetOsob !== '—' ? line(T.people, pocetOsob) : '') +
+          (preKoho !== '—' ? line(T.recipient, preKoho) : '') +
         '</td></tr>' +
       '</table>';
-    // PLACEHOLDER COPY — the client sends the final wording; until then only the
-    // colour (Christmas red) and the subject are seasonal.
+    const steps =
+      '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 18px;">' +
+        T.steps.map(function (step, i) {
+          return '<tr><td style="width:34px;padding:0 0 12px;vertical-align:top;">' +
+            '<div style="width:24px;height:24px;line-height:24px;border-radius:12px;background:' + BRAND.xmasRed + ';color:#fff;font-size:13px;font-weight:bold;text-align:center;">' + (i + 1) + '</div></td>' +
+            '<td style="padding:2px 0 12px;vertical-align:top;">' + step + '</td></tr>';
+        }).join('') +
+      '</table>';
     const clientBody =
-      '<p style="' + P + '">Zdravím' + (meno ? ' ' + meno : '') + ',</p>' +
-      '<p style="' + P + '">ďakujeme, váš dopyt na poukaz sme prijali.</p>' +
+      '<p style="' + P + '">' + T.hello + (meno ? ' ' + meno : '') + ',</p>' +
+      '<p style="' + P + '">' + T.intro + '</p>' +
       summary +
-      '<p style="' + P + '">Do 24 hodín sa vám ozveme s ďalšími krokmi — platbou a doručením poukazu.</p>' +
-      '<p style="' + P + '">Obdarovaný si termín výstupu dohodne priamo s nami, podľa podmienok v horách.</p>' +
-      '<p style="' + P + '">Ak máte otázku, odpovedzte na tento e-mail alebo nám napíšte na WhatsApp: <a href="' + waLink + '" style="color:' + BRAND.xmasRed + ';">' + waLink.replace('https://', '') + '</a>.</p>' +
-      '<p style="margin:24px 0 0;">S pozdravom<br><b>' + BUSINESS_NAME + '</b></p>';
+      '<p style="margin:0 0 10px;font-weight:bold;">' + T.next + '</p>' +
+      steps +
+      '<p style="' + P + '">' + T.question + ' <a href="' + waLink + '" style="color:' + BRAND.xmasRed + ';">' + waLink.replace('https://', '') + '</a></p>' +
+      '<p style="' + P + '">' + T.closing + '</p>' +
+      '<p style="margin:24px 0 0;">' + T.regards + '<br>' + T.team + '<br><b>' + BUSINESS_NAME + '</b></p>';
     const clientText =
-      'Zdravím' + (meno ? ' ' + meno : '') + ',\n\n' +
-      'ďakujeme, váš dopyt na poukaz sme prijali.\n\n' +
-      'VÁŠ DOPYT\nPoukaz na: ' + poukaz + '\n' +
-      (pocetOsob !== '—' ? 'Počet osôb: ' + pocetOsob + '\n' : '') +
-      (preKoho !== '—' ? 'Pre koho: ' + preKoho + '\n' : '') +
-      '\nDo 24 hodín sa vám ozveme s ďalšími krokmi — platbou a doručením poukazu.\n' +
-      'Obdarovaný si termín výstupu dohodne priamo s nami, podľa podmienok v horách.\n\n' +
-      'Ak máte otázku, odpovedzte na tento e-mail alebo nám napíšte na WhatsApp: ' + waLink + '\n\n' +
-      'S pozdravom\n' + BUSINESS_NAME;
+      T.hello + (meno ? ' ' + meno : '') + ',\n\n' +
+      T.intro + '\n\n' +
+      T.box.toUpperCase() + '\n' + T.forTour + ': ' + poukaz + '\n' +
+      (pocetOsob !== '—' ? T.people + ': ' + pocetOsob + '\n' : '') +
+      (preKoho !== '—' ? T.recipient + ': ' + preKoho + '\n' : '') +
+      '\n' + T.next.toUpperCase() + '\n' +
+      T.steps.map(function (step, i) { return (i + 1) + '. ' + step; }).join('\n') + '\n\n' +
+      T.question + ' ' + waLink + '\n\n' +
+      T.closing + '\n\n' +
+      T.regards + '\n' + T.team + '\n' + BUSINESS_NAME;
     try {
-      sendEmail(data.email, 'Vianočný darček: prijali sme váš dopyt — ' + BUSINESS_NAME, clientText,
+      sendEmail(data.email, T.subject + BUSINESS_NAME, clientText,
                 emailShell(clientBody, BRAND.xmasRed), REPLY_TO_EMAIL);
     } catch (mailErr) {
       sendErrors.push('customer: ' + mailErr);

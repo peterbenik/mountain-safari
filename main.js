@@ -93,10 +93,27 @@
     document.getElementById('mobile-nav-links').innerHTML = nav.links
       .map((l) => `<a href="${l.href}" class="font-display font-semibold text-lg text-navy900">${escapeHtml(l.label)}</a>`)
       .join('');
-    document.getElementById('footer-nav-links').innerHTML = nav.links
+    document.getElementById('footer-nav-links').innerHTML = nav.links.concat(nav.footerExtra || [])
       .map((l) => `<a href="${l.href}" class="text-cream/70 hover:text-periwinkle text-sm transition-colors">${escapeHtml(l.label)}</a>`)
       .join('');
   }
+  /* "Poukaz" header button + mobile-menu entry (nav.giftLink, SK only). On the
+     gift page itself both open the voucher form (voucher.js handles
+     [data-xmas-open]) instead of reloading the page. */
+  const GIFT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4.2" rx="1"/><path d="M5 12.2v7.3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.3"/><path d="M12 8v12.5"/><path d="M12 8c-1.6-3.6-5.6-4.1-5.6-1.6C6.4 7.9 9.9 8 12 8Zm0 0c1.6-3.6 5.6-4.1 5.6-1.6C17.6 7.9 14.1 8 12 8Z"/></svg>';
+  function renderGiftLink() {
+    const g = content.nav.giftLink;
+    if (!g) return;
+    const onGiftPage = window.MS_PAGE === 'poukaz';
+    const tag = (cls, label, where) => (onGiftPage
+      ? `<button type="button" class="${cls}" data-xmas-open="landing_${where}">${GIFT_SVG}<span>${escapeHtml(label)}</span></button>`
+      : `<a href="${g.href}" class="${cls}" data-xmas-page="${where}">${GIFT_SVG}<span>${escapeHtml(label)}</span></a>`);
+    const cta = document.querySelector('#site-header .nav-cta');
+    if (cta) cta.insertAdjacentHTML('beforebegin', tag('btn-pill nav-cta nav-gift shrink-0', g.label, 'header'));
+    const menu = document.getElementById('mobile-nav-links');
+    if (menu) menu.insertAdjacentHTML('beforeend', tag('mobile-gift-link font-display font-semibold text-lg', g.menuLabel || g.label, 'menu'));
+  }
+
 
   /* ===== 2b. LANGUAGE SWITCHER (SK | PL) =====
      The PL site is the same codebase served under /pl/ with /pl/content.js.
@@ -220,8 +237,10 @@
   // which is already true today. Flagged to the client as a photo to replace.
   function cardSrcset(src) {
     if (!src || /^https?:/i.test(src) || !/\.webp$/i.test(src)) return '';
-    const at = (w) => imgUrl(src.replace(/\.webp$/i, `-${w}.webp`));
-    return ` srcset="${at(720)} 720w, ${at(960)} 960w, ${imgUrl(src)} 1440w"` +
+    // Spaces escaped: in srcset a bare space ends the URL ("Mont blanc", "Ortler - HINTERGRAT").
+    const sq = (x) => imgUrl(x).replace(/ /g, '%20');
+    const at = (w) => sq(src.replace(/\.webp$/i, `-${w}.webp`));
+    return ` srcset="${at(720)} 720w, ${at(960)} 960w, ${sq(src)} 1440w"` +
            ` sizes="(min-width:1024px) 380px, (min-width:640px) 45vw, calc(100vw - 3rem)"`;
   }
 
@@ -841,6 +860,7 @@
     window.MSTrust.init({ content, imgUrl });
     hydrateContent();
     renderNavLinks();
+    renderGiftLink();
     renderLangSwitcher();
     const initialSeason = getInitialSeason();
     renderSeasonToggle(initialSeason);

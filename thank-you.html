@@ -147,6 +147,31 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   /* Fallback for the Netlify dashboard switch; see assets/theme.css. */
   #nl-badge-frame { display: none !important; }
+  /* Voucher order: numbered next steps */
+  .ty-next { counter-reset: tynext; margin: 0.75rem 0 2rem; display: grid; gap: 0.7rem; text-align: left; }
+  .ty-next li { counter-increment: tynext; position: relative; padding-left: 2.4rem; font-size: 0.92rem; line-height: 1.6; color: #4B5563; }
+  .ty-next li::before {
+    content: counter(tynext); position: absolute; left: 0; top: 0.05rem; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+    display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; color: #fff; background: var(--royal, #1E40C4);
+  }
+  /* Voucher order during the Christmas promo: the top card turns into the
+     red gift surface of the voucher page (presents/trees line-art, gold). */
+  .ty-pattern { display: none; }
+  body.ty-xmas #ty-card {
+    overflow: hidden;
+    background:
+      radial-gradient(70% 90% at 18% 0%, rgba(232, 92, 84, 0.34), transparent 62%),
+      radial-gradient(60% 80% at 92% 100%, rgba(52, 6, 11, 0.6), transparent 65%),
+      linear-gradient(160deg, #C42F38 0%, #A51E27 45%, #7A141C 100%);
+  }
+  body.ty-xmas .ty-pattern { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.18; background: url("/assets/xmas-pattern.svg") 0 0 / 320px auto repeat; }
+  body.ty-xmas #ty-eyebrow { color: #EED196; }
+  body.ty-xmas .check-ring { background: rgba(251, 246, 236, 0.16); box-shadow: 0 0 0 1px rgba(238, 209, 150, 0.45); }
+  body.ty-xmas .check-ring svg { stroke: #EED196; }
+  body.ty-xmas .ty-next li::before { background: #A51E27; }
+  body.ty-xmas .btn-pill--primary { background: #A51E27; }
+  body.ty-xmas .btn-pill--primary:hover { background: #7A141C; }
+  body.ty-xmas .btn-pill--outline-ink:hover { border-color: #A51E27; color: #A51E27; }
 </style>
 </head>
 <body>
@@ -169,7 +194,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <div class="w-full max-w-lg">
 
-    <div class="grain bg-navy900 rounded-card px-8 py-12 sm:px-12 sm:py-14 text-center surface-floating reveal" style="animation-delay:80ms">
+    <div id="ty-card" class="grain bg-navy900 rounded-card px-8 py-12 sm:px-12 sm:py-14 text-center surface-floating reveal" style="animation-delay:80ms">
+      <div class="ty-pattern" aria-hidden="true"></div>
       <div class="relative" style="z-index:2">
         <div class="check-ring mx-auto mb-6">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -184,6 +210,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <div class="bg-surface rounded-card px-8 py-9 sm:px-10 mt-6 text-center shadow-[var(--shadow-card)] reveal" style="animation-delay:180ms">
       <p class="text-ink font-medium mb-2" id="ty-reassurance"></p>
+      <!-- Voucher orders (typ=poukaz): what happens next, instead of the booking line -->
+      <ol id="ty-next" class="ty-next" hidden></ol>
       <p class="text-muted text-sm mb-8" id="ty-guides-note"></p>
 
       <p class="text-sm text-muted mb-3" id="ty-whatsapp-intro"></p>
@@ -212,19 +240,43 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   const name = (params.get('name') || '').trim();
   const tour = (params.get('tour') || '').trim();
   const date = (params.get('date') || '').trim();
+  // Gift-voucher order (assets/voucher.js): typ=poukaz&vystup=…&osoby=…&hodnota=…
+  const isVoucher = params.get('typ') === 'poukaz' && !!ty.voucher;
+  const V = ty.voucher || {};
+  // Christmas look while the promo runs (same window as the voucher page's red/gold).
+  const promo = content.voucherPromo || {};
+  const now = Date.now();
+  if (isVoucher && promo.startsAt && promo.endsAt && now >= Date.parse(promo.startsAt) && now <= Date.parse(promo.endsAt)) {
+    document.body.classList.add('ty-xmas');
+  }
 
-  document.getElementById('ty-eyebrow').textContent = ty.eyebrow;
+  document.getElementById('ty-eyebrow').textContent = isVoucher ? V.eyebrow : ty.eyebrow;
   document.getElementById('ty-greeting').textContent = name ? ty.greeting.replace('{name}', name) : ty.title;
 
   const summaryEl = document.getElementById('ty-summary');
-  if (tour) {
+  if (isVoucher) {
+    const vystup = (params.get('vystup') || '').trim();
+    const n = parseInt(params.get('osoby') || '', 10);
+    const labels = (content.modal && content.modal.fields.people.optionLabels) || { one: '1', few: '{n}' };
+    const osoby = n ? (n === 1 ? labels.one : labels.few.replace('{n}', String(n))) : '';
+    summaryEl.textContent = vystup && osoby
+      ? V.summary.replace('{vystup}', vystup).replace('{osoby}', osoby)
+      : V.summaryNoTour;
+  } else if (tour) {
     const template = date ? ty.summaryWithDate : ty.summaryNoDate;
     summaryEl.textContent = template.replace('{tour}', tour).replace('{date}', date);
   } else {
     summaryEl.hidden = true;
   }
 
-  document.getElementById('ty-reassurance').textContent = ty.reassurance;
+  if (isVoucher && V.next && V.next.length) {
+    document.getElementById('ty-reassurance').textContent = V.nextHeading;
+    const next = document.getElementById('ty-next');
+    next.innerHTML = V.next.map((line) => `<li>${line.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</li>`).join('');
+    next.hidden = false;
+  } else {
+    document.getElementById('ty-reassurance').textContent = ty.reassurance;
+  }
   document.getElementById('ty-guides-note').textContent = ty.guidesNote;
   document.getElementById('ty-whatsapp-intro').textContent = ty.whatsappIntro;
   document.getElementById('ty-whatsapp-label').textContent = ty.whatsappLabel;
@@ -253,7 +305,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     window.gtag('js', new Date());
     window.gtag('config', ga4MeasurementId);
   }
-  window.gtag('event', 'generate_lead');
+  // GA4 only (no Ads): vouchers carry their published price as the value.
+  const value = Number(params.get('hodnota')) || 0;
+  window.gtag('event', 'generate_lead', isVoucher
+    ? { lead_type: 'voucher', value, currency: 'EUR' }
+    : { lead_type: 'booking' });
 })();
 </script>
 </body>
