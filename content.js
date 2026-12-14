@@ -39,8 +39,7 @@ window.MS_CONTENT = {
     phoneAriaLabel: "Zavolať nám",
     // Extra footer-only links (SK). The gift-voucher page has no PL twin.
     footerExtra: [{ label: "Darčekový poukaz", href: "/darcekovy-poukaz" }],
-    // Header "Poukaz" button (next to Rezervovať) + mobile-menu entry. SK only:
-    // the PL nav has no giftLink until the PL voucher page is reviewed.
+    // Header "Poukaz" button (next to Rezervovať) + mobile-menu entry (PL twin: "Bon").
     giftLink: { label: "Poukaz", menuLabel: "Darčekový poukaz", href: "/darcekovy-poukaz" },
   },
 

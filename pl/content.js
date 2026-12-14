@@ -32,8 +32,9 @@ window.MS_CONTENT = {
       { label: "Galeria", href: "#gallery" },
       { label: "FAQ", href: "#faq" },
     ],
-    // Footer link to /pl/bon-podarunkowy — restore when voucherPromo is enabled:
-    // footerExtra: [{ label: "Bon podarunkowy", href: "/pl/bon-podarunkowy" }],
+    // Footer link + header "Bon" button to /pl/bon-podarunkowy (live 14 Dec 2026).
+    footerExtra: [{ label: "Bon podarunkowy", href: "/pl/bon-podarunkowy" }],
+    giftLink: { label: "Bon", menuLabel: "Bon podarunkowy", href: "/pl/bon-podarunkowy" },
     ctaLabel: "Zarezerwuj",
     phone: "+421903624085",
     phoneDisplay: "+421 903 624 085",
@@ -486,9 +487,9 @@ window.MS_CONTENT = {
      needs native review like the rest of /pl/). Orders go to the same Apps Script
      and "Poukazy" tab; the customer e-mail is sent in Polish (jazyk: "pl"). ===== */
   voucherPromo: {
-    // OFF until a native speaker reviews the Polish copy (client, 13 Dec 2026).
-    // Off also means no /pl/bon-podarunkowy page and no PL footer link.
-    enabled: false,
+    // Launched 14 Dec 2026 on client request; Polish copy still awaits native review.
+    // Off would also remove /pl/bon-podarunkowy and the PL footer/header links.
+    enabled: true,
     backendReady: true,
     startsAt: "2026-11-20T00:00:00+01:00",
     endsAt: "2026-12-30T23:59:00+01:00",
