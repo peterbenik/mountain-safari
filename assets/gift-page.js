@@ -123,7 +123,7 @@
     }
     const hero = `
       <section class="gp-hero ${surface}${BG ? ' gp-hero--photo' : ''}" aria-labelledby="gp-hero-title">
-        ${BG ? `<div class="gp-hero__bg" aria-hidden="true"><picture>${BG.mobile ? `<source media="(max-width: 767px)" srcset="${esc(imgUrl(BG.mobile).replace(/ /g, '%20'))}" width="1080" height="1800" />` : ''}<img src="${esc(imgUrl(BG.src))}" alt="" width="1920" height="1440" fetchpriority="high" decoding="async" /></picture></div>` : ''}
+        ${BG ? `<div class="gp-hero__bg" aria-hidden="true"><picture>${BG.mobile ? `<source media="(max-width: 767px)" srcset="${esc(imgUrl(BG.mobile).replace(/ /g, '%20'))}" width="1080" height="1800" />` : ''}<img src="${esc(imgUrl(BG.src))}" alt="" width="1920" height="1440" decoding="async" /></picture></div>` : ''}
         ${snow(26)}
         <div class="gp-wrap gp-hero__grid">
           <div class="gp-hero__copy">

@@ -714,10 +714,25 @@
       </section>`;
   }
 
+  // Phones get a portrait centre crop (<name>-mobile.webp, same framing that
+  // object-fit:cover shows today, roughly half the bytes); it is the page's LCP.
+  // Keep the media query in step with the preload in scripts/build-tour-pages.mjs,
+  // or phones fetch the photo twice. That script also fails the build when a
+  // tour photo has no -mobile crop.
+  function heroMobileSrc(src) {
+    return src && !/^https?:/i.test(src) && /\.webp$/i.test(src) ? src.replace(/\.webp$/i, '-mobile.webp') : '';
+  }
+  function heroPicture() {
+    const img = `<img class="tour-hero__img" src="${imgUrl(tour.image)}" alt="${escapeHtml(tour.imageAlt)}" width="1440" height="960" fetchpriority="high" />`;
+    const mobile = heroMobileSrc(tour.image);
+    if (!mobile) return img;
+    return `<picture><source media="(max-width: 767px)" srcset="${imgUrl(mobile).replace(/ /g, '%20')}" width="720" height="960" />${img}</picture>`;
+  }
+
   function renderHero() {
     return `
       <header class="tour-hero grain">
-        <img class="tour-hero__img" src="${imgUrl(tour.image)}" alt="${escapeHtml(tour.imageAlt)}" width="1440" height="960" fetchpriority="high" />
+        ${heroPicture()}
         <div class="tour-hero__scrim"></div>
         <div class="relative max-w-7xl mx-auto px-6 lg:px-10 pb-14 pt-40 w-full">
           <nav class="flex items-center gap-2 text-cream/70 text-sm mb-5 reveal" aria-label="Drobčeková navigácia">

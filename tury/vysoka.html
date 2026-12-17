@@ -24,22 +24,37 @@
   });
 })();
 </script>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-W7JLM2W4');</script>
-<!-- End Google Tag Manager -->
-
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-2L4FCK798G"></script>
+<!-- Google Tag Manager (GTM-W7JLM2W4) + Google tag (G-2L4FCK798G), loaded
+     AFTER the page has rendered. Together they are ~550 KB of script that, in
+     the <head>, competed with the hero for a phone's bandwidth and pushed mobile
+     LCP past 6 s. The dataLayer queue starts right here, so every gtag() /
+     dataLayer.push() made before the scripts arrive is replayed by them.
+     The download starts 1.5 s after window load, or at the first tap / key /
+     scroll if that comes sooner. main.js skips its fallback gtag loader while
+     window.msTagsDeferred is set, or GA4 would be configured twice.
+     thank-you.html keeps the plain snippets: its page view IS the conversion. -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-
   gtag('config', 'G-2L4FCK798G');
+  (function(w,d){
+    w.msTagsDeferred = true;
+    var started = false, evs = ['pointerdown','keydown','touchstart','scroll'];
+    function add(src){ var s=d.createElement('script'); s.async=true; s.src=src; d.head.appendChild(s); }
+    function start(){
+      if (started) return; started = true;
+      evs.forEach(function(e){ w.removeEventListener(e, start, true); });
+      w.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      add('https://www.googletagmanager.com/gtm.js?id=GTM-W7JLM2W4');
+      add('https://www.googletagmanager.com/gtag/js?id=G-2L4FCK798G');
+    }
+    evs.forEach(function(e){ w.addEventListener(e, start, {capture: true, passive: true}); });
+    // 1.5 s after load: on a phone, load can land just before the hero paints,
+    // and tags downloading then would still delay it.
+    if (d.readyState === 'complete') setTimeout(start, 1500);
+    else w.addEventListener('load', function(){ setTimeout(start, 1500); });
+  })(window, document);
 </script>
 <script src="/assets/consent.js" defer></script>
 
@@ -116,16 +131,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 }
 </script>
 
-<link rel="preload" as="image" href="/brand_assets/vysoka-leto.webp" fetchpriority="high" data-hero-preload />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<!-- Non-blocking: the sheet is fetched at low priority and applied on load,
-     so a cross-origin round trip no longer blocks first paint. display=swap
-     was already set, so text behaviour is unchanged; <noscript> covers the
-     no-JS case. -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Playfair+Display:ital,wght@1,400&family=Inter:wght@400;500;600;700&display=swap" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Playfair+Display:ital,wght@1,400&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all';this.onload=null" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Playfair+Display:ital,wght@1,400&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
+<link rel="preload" as="image" href="/brand_assets/vysoka-leto-mobile.webp" media="(max-width: 767px)" fetchpriority="high" data-hero-preload />
+<link rel="preload" as="image" href="/brand_assets/vysoka-leto.webp" media="(min-width: 768px)" fetchpriority="high" data-hero-preload />
+<!-- Fonts are self-hosted (assets/fonts/fonts.css, font-display: swap): no
+     extra connections to Google, and text paints in the fallback font at once. -->
+<link rel="stylesheet" href="/assets/fonts/fonts.css" />
 
 <link rel="stylesheet" href="/assets/tailwind.css" />
 <link rel="stylesheet" href="../assets/theme.css" />

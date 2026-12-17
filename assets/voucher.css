@@ -139,6 +139,12 @@
 
 /* ===== 1. HERO TICKET (homepage, above the H1) ===== */
 .voucher-hero-slot:not(:empty) { display: flex; justify-content: center; margin-bottom: 1.5rem; }
+/* Room held for the ticket before voucher.js fills the slot (set by
+   scripts/build-site.mjs during the promo), so the hero does not jump after
+   the first paint; html.ms-promo-on is set in <head> inside the promo window. Keep in step with the ticket's rendered height: one line
+   is 50px, it wraps to two below ~380px. */
+.ms-promo-on .voucher-hero-slot.is-reserved { display: flex; justify-content: center; margin-bottom: 1.5rem; min-height: 50px; }
+@media (max-width: 380px) { .ms-promo-on .voucher-hero-slot.is-reserved { min-height: 68px; } }
 /* Tour pages: left-aligned under the breadcrumb, phones/tablets only (the desktop booking card has its own ticket). */
 .voucher-hero-slot.tour-hero__voucher:not(:empty) { justify-content: flex-start; margin-bottom: 1.1rem; }
 @media (min-width: 1024px) { .voucher-hero-slot.tour-hero__voucher { display: none; } }

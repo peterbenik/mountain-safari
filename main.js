@@ -815,6 +815,7 @@
   function loadGtag() {
     const { ga4MeasurementId } = content.tracking;
     if (!ga4MeasurementId || ga4MeasurementId.includes('XXXX')) return;
+    if (window.msTagsDeferred) return; // <head> loads it after window load
     if (document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return;
     const script = document.createElement('script');
     script.async = true;

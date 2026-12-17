@@ -24,22 +24,37 @@
   });
 })();
 </script>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-W7JLM2W4');</script>
-<!-- End Google Tag Manager -->
-
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-2L4FCK798G"></script>
+<!-- Google Tag Manager (GTM-W7JLM2W4) + Google tag (G-2L4FCK798G), loaded
+     AFTER the page has rendered. Together they are ~550 KB of script that, in
+     the <head>, competed with the hero for a phone's bandwidth and pushed mobile
+     LCP past 6 s. The dataLayer queue starts right here, so every gtag() /
+     dataLayer.push() made before the scripts arrive is replayed by them.
+     The download starts 1.5 s after window load, or at the first tap / key /
+     scroll if that comes sooner. main.js skips its fallback gtag loader while
+     window.msTagsDeferred is set, or GA4 would be configured twice.
+     thank-you.html keeps the plain snippets: its page view IS the conversion. -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-
   gtag('config', 'G-2L4FCK798G');
+  (function(w,d){
+    w.msTagsDeferred = true;
+    var started = false, evs = ['pointerdown','keydown','touchstart','scroll'];
+    function add(src){ var s=d.createElement('script'); s.async=true; s.src=src; d.head.appendChild(s); }
+    function start(){
+      if (started) return; started = true;
+      evs.forEach(function(e){ w.removeEventListener(e, start, true); });
+      w.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      add('https://www.googletagmanager.com/gtm.js?id=GTM-W7JLM2W4');
+      add('https://www.googletagmanager.com/gtag/js?id=G-2L4FCK798G');
+    }
+    evs.forEach(function(e){ w.addEventListener(e, start, {capture: true, passive: true}); });
+    // 1.5 s after load: on a phone, load can land just before the hero paints,
+    // and tags downloading then would still delay it.
+    if (d.readyState === 'complete') setTimeout(start, 1500);
+    else w.addEventListener('load', function(){ setTimeout(start, 1500); });
+  })(window, document);
 </script>
 <script src="/assets/consent.js" defer></script>
 
@@ -76,15 +91,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preload" as="image" href="/brand_assets/Background.webp"
       imagesrcset="/brand_assets/Background-640.webp 640w, /brand_assets/Background-1024.webp 1024w, /brand_assets/Background-1280.webp 1280w, /brand_assets/Background.webp 1440w"
       imagesizes="100vw" fetchpriority="high" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<!-- Non-blocking: the sheet is fetched at low priority and applied on load,
-     so a cross-origin round trip no longer blocks first paint. display=swap
-     was already set, so text behaviour is unchanged; <noscript> covers the
-     no-JS case. -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Playfair+Display:ital,wght@1,400&family=Inter:wght@400;500;600;700&display=swap" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Playfair+Display:ital,wght@1,400&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all';this.onload=null" />
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Playfair+Display:ital,wght@1,400&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
+<!-- Fonts are self-hosted (assets/fonts/fonts.css, font-display: swap): no
+     extra connections to Google, and text paints in the fallback font at once. -->
+<link rel="stylesheet" href="/assets/fonts/fonts.css" />
 
 <link rel="stylesheet" href="/assets/tailwind.css" />
 <!-- Shared with the tour pages: Google reviews / rating / photo mosaic, and the
@@ -600,6 +609,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   #nl-badge-frame { display: none !important; }
 
   /* ===== SECTION REVEAL ON SCROLL ===== */
+  /* Hero copy is the mobile LCP element, so it must paint with the first frame
+     instead of waiting for main.js's scroll reveal. It rises in with a CSS-only
+     animation, transform only: an opacity fade would hold LCP back. */
+  .hero-intro { animation: hero-rise 640ms var(--ease-smooth) both; }
+  @keyframes hero-rise { from { transform: translateY(24px); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero-intro { animation: none; } }
   .reveal { opacity: 0; transform: translateY(24px); transition: opacity 640ms var(--ease-smooth), transform 640ms var(--ease-smooth); }
   .reveal.is-visible { opacity: 1; transform: translateY(0); }
   @media (prefers-reduced-motion: reduce) {
@@ -701,20 +716,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <img data-content-src="hero.badgeImage" data-content-alt="hero.badgeImageAlt" src="" alt="" loading="lazy" width="147" height="147" class="w-full h-full object-contain" />
   </div>
 
-  <div class="relative max-w-7xl mx-auto px-6 lg:px-10 pb-48 sm:pb-40 pt-32 sm:pt-40 w-full reveal text-center">
+  <div class="relative max-w-7xl mx-auto px-6 lg:px-10 pb-48 sm:pb-40 pt-32 sm:pt-40 w-full hero-intro text-center">
     <div class="trust-badge trust-badge--inline mx-auto mb-6 flex sm:hidden items-center justify-center">
       <img data-content-src="hero.badgeImage" data-content-alt="hero.badgeImageAlt" src="" alt="" loading="lazy" width="147" height="147" class="w-full h-full object-contain" />
     </div>
     <!-- Seasonal voucher pill (assets/voucher.js); stays empty outside the promo window -->
     <div id="voucher-hero-slot" class="voucher-hero-slot"></div>
     <h1 class="hero-copy-shadow font-display font-extrabold text-cream text-4xl sm:text-6xl lg:text-7xl leading-[0.98] heading-tight max-w-5xl mx-auto">
-      <span data-content="hero.heading">Čas na vaše ďalšie dobrodružstvo.</span>
+      <span data-content="hero.heading">Dobrodružstvo, na ktoré budete spomínať celý život.</span>
     </h1>
-    <p class="hero-copy-shadow mt-6 text-cream text-lg max-w-xl mx-auto" data-content="hero.subheading">Naplánujeme ho za vás.</p>
+    <p class="hero-copy-shadow mt-6 text-cream text-lg max-w-xl mx-auto" data-content="hero.subheading">Horskí vodcovia IVBV/UIAGM/IFMGA do Vysokých Tatier a Álp.</p>
     <!-- Google rating chip (assets/trust.js); empty when there are no reviews to show -->
     <div id="hero-rating-chip" class="hero-rating-slot"></div>
     <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
-      <a href="#tours" class="btn-pill btn-pill--primary btn-pill--glow" data-content="hero.ctaLabel">Rezervovať</a>
+      <a href="#tours" class="btn-pill btn-pill--primary btn-pill--glow" data-content="hero.ctaLabel">Vyberte si vrchol</a>
       <button type="button" class="btn-pill btn-pill--ghost" data-open-modal data-content="hero.ctaSecondaryLabel">Mám otázku</button>
     </div>
   </div>

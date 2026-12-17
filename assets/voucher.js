@@ -807,7 +807,8 @@
   // Seasonal type pairing (Besley italic + Libre Franklin, see --xmas-* tokens in
   // voucher.css). Requested only while the promo renders, so pages outside the
   // campaign — and the PL site, where it is off — never download it.
-  const XMAS_FONTS = 'https://fonts.googleapis.com/css2?family=Besley:ital,wght@1,500..700&family=Libre+Franklin:wght@400;600;700&display=swap';
+  // Self-hosted and trimmed like the main fonts (assets/fonts/xmas.css).
+  const XMAS_FONTS = '/assets/fonts/xmas.css';
   function loadFonts() {
     if (document.querySelector('link[data-xmas-fonts]')) return;
     const link = document.createElement('link');

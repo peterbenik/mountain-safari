@@ -137,6 +137,75 @@ const html = [];
   }
 })(dist);
 
+// ---- Pre-render copy: write each data-content string into the HTML ----------
+// main.js / tour.js fill every [data-content] element from content.js at
+// runtime, so the static fallback text in the HTML only shows before the
+// scripts run. The homepage hero headline is now visible from the first paint
+// (it is the mobile LCP element, see .hero-intro in index.html), so the HTML
+// must already carry the real copy of the right language, or phones flash an old
+// or Slovak headline. Plain-text elements only; the scripts still hydrate as
+// before, so this changes nothing once they have run.
+const contentCache = new Map();
+function contentFor(rel) {
+  const file = rel.startsWith('pl/') ? join(dist, 'pl', 'content.js') : join(dist, 'content.js');
+  if (!contentCache.has(file)) {
+    const sandbox = { window: {} };
+    vm.runInNewContext(readFileSync(file, 'utf8'), sandbox, { filename: file });
+    contentCache.set(file, sandbox.window.MS_CONTENT || {});
+  }
+  return contentCache.get(file);
+}
+const escText = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+let prerendered = 0;
+for (const rel of html) {
+  const file = join(dist, rel);
+  const C = contentFor(rel);
+  const src = readFileSync(file, 'utf8');
+  const out = src.replace(/(<([a-z][a-z0-9]*)\b[^>]*\sdata-content="([\w.]+)"[^>]*>)([^<]*)(<\/\2>)/g, (m, open, tag, key, text, close) => {
+    const val = key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), C);
+    if (typeof val !== 'string' && typeof val !== 'number') return m;
+    prerendered++;
+    return open + escText(val) + close;
+  });
+  if (out !== src) writeFileSync(file, out);
+}
+
+// ---- Reserve the hero's script-filled rows (layout stability, CLS) ----------
+// With the hero copy visible from the first paint, a phone shows the hero
+// before the scripts have arrived; voucher.js (Christmas ticket) and trust.js
+// (Google rating chip) then insert rows into it and push it up, a layout
+// shift of ~0.16 measured on a throttled phone. Reserve their room in advance
+// when they will render. The ticket depends on the date (the promo switches
+// itself off after a deploy), so a tiny <head> script sets html.ms-promo-on
+// only inside the window. Heights live in voucher.css / trust.css (.is-reserved).
+const liveReviews = (() => {
+  const sandbox = { window: {} };
+  vm.runInNewContext(readFileSync(join(dist, 'reviews.js'), 'utf8'), sandbox);
+  const r = sandbox.window.MS_REVIEWS || {};
+  return !r.placeholder && Array.isArray(r.items) && r.items.length > 0;
+})();
+let reserved = 0;
+for (const rel of html) {
+  const file = join(dist, rel);
+  let src = readFileSync(file, 'utf8');
+  const before = src;
+  const promo = contentFor(rel).voucherPromo;
+  const SLOT = '<div id="voucher-hero-slot" class="voucher-hero-slot"></div>';
+  if (src.includes(SLOT) && promo && promo.enabled && promo.heroPill) {
+    const from = promo.startsAt ? Date.parse(promo.startsAt) : 0;
+    const until = promo.endsAt ? Date.parse(promo.endsAt) : 8640000000000000;
+    if (Date.now() <= until) {
+      // The date check runs in <head>: an inline script inside <body> makes
+      // Chrome paint the half-parsed hero, which then grows (a shift of its own).
+      src = src.replace(SLOT, '<div id="voucher-hero-slot" class="voucher-hero-slot is-reserved"></div>')
+        .replace('<head>', `<head>\n<script>(function(n){if(n>=${from}&&n<=${until})document.documentElement.classList.add('ms-promo-on')})(Date.now())</script>`);
+    }
+  }
+  const CHIP = '<div id="hero-rating-chip" class="hero-rating-slot"></div>';
+  if (liveReviews && src.includes(CHIP)) src = src.replace(CHIP, '<div id="hero-rating-chip" class="hero-rating-slot is-reserved"></div>');
+  if (src !== before) { writeFileSync(file, src); reserved++; }
+}
+
 // ---- Cache-busting: stamp every local .js/.css reference with ?v=<hash> ----
 // /assets/* is cached for 30 days (netlify.toml) and file names are not
 // hashed, so without this a returning visitor keeps running an old tour.js /
@@ -165,6 +234,7 @@ for (const rel of html) {
 
 console.log(`✓ dist/ assembled — ${copied}/${PUBLISH.length} entries, ${files} files, ${(bytes / 1048576).toFixed(1)} MB`);
 console.log(`✓ ${stamped} script/stylesheet references cache-busted with ?v=<hash>`);
-console.log(`✓ ${html.length} HTML pages`);
+console.log(`✓ ${html.length} HTML pages, ${prerendered} copy strings pre-rendered from content.js`);
 if (missing.length) console.log(`  not present (skipped): ${missing.join(', ')}`);
+console.log(`✓ hero ticket / rating chip room reserved on ${reserved} page(s)`);
 console.log('✓ no source, tooling or secrets in dist/');

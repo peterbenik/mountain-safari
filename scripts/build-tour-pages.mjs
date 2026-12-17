@@ -21,7 +21,7 @@
    Usage:  node scripts/build-tour-pages.mjs
    ========================================================================== */
 import { createRequire } from 'module';
-import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from 'fs';
+import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
@@ -143,7 +143,7 @@ ${JSON.stringify(breadcrumbs, null, 2)}
    Read ONCE before any locale pass rewrites it. ---- */
 const tpl = readFileSync(join(root, 'tury', 'gerlachovsky-stit.html'), 'utf8');
 const seoStart = tpl.indexOf('<!-- ===== SEO');
-const fontsIdx = tpl.indexOf('<link rel="preconnect" href="https://fonts.googleapis.com"');
+const fontsIdx = tpl.indexOf('<!-- Fonts are self-hosted');
 if (seoStart === -1 || fontsIdx === -1) throw new Error('Template markers not found in gerlachovsky-stit.html');
 const headTop = tpl.slice(0, seoStart);
 // fonts + tailwind + body + MS_TOUR_ID script. Minus the Gerlach hero preload a
@@ -156,7 +156,19 @@ function buildTourPage(t, C, locale) {
   // tour.js renders the hero, so the browser would only find the photo (the
   // page's LCP) after every script ran. Ask for it up front. Root-absolute like
   // tour.js imgUrl() on Netlify; no srcset there, so one plain file.
-  if (t.image) body = `<link rel="preload" as="image" href="${encodeURI('/' + t.image)}" fetchpriority="high" data-hero-preload />\n` + body;
+  // Phones get the portrait crop instead (heroPicture() in assets/tour.js); the
+  // media queries mirror its <source>, so each screen preloads exactly one file.
+  if (t.image) {
+    const mobile = /^https?:/i.test(t.image) || !/\.webp$/i.test(t.image) ? '' : t.image.replace(/\.webp$/i, '-mobile.webp');
+    if (mobile && !existsSync(join(root, mobile))) {
+      throw new Error(`Tour "${t.id}": ${mobile} is missing. tour.js shows it on phones. Make a 3:4 centre crop of ${t.image}, e.g.\n` +
+        `  cwebp -q 72 -m 6 -sharp_yuv -crop <x> 0 <h*3/4> <h> "${t.image}" -o "${mobile}"`);
+    }
+    body = (mobile
+      ? `<link rel="preload" as="image" href="${encodeURI('/' + mobile)}" media="(max-width: 767px)" fetchpriority="high" data-hero-preload />\n` +
+        `<link rel="preload" as="image" href="${encodeURI('/' + t.image)}" media="(min-width: 768px)" fetchpriority="high" data-hero-preload />\n`
+      : `<link rel="preload" as="image" href="${encodeURI('/' + t.image)}" fetchpriority="high" data-hero-preload />\n`) + body;
+  }
   if (locale.code !== 'sk') {
     top = top.replace('<html lang="sk">', `<html lang="${C.meta.lang}">`);
     // PL tour pages sit one level deeper (/pl/tury/ vs /tury/), so the shared
@@ -236,13 +248,16 @@ function buildGiftPage(C, locale, alt) {
       const bg = typeof P.hero.background === 'string' ? { src: P.hero.background } : P.hero.background;
       if (!bg) return [];
       // media= mirrors the <picture> in gift-page.js, so each screen fetches one file.
+      // Preloaded but NOT high priority: it is a backdrop (full-screen images
+      // never count as LCP; the headline does), and at high priority its ~125 KB
+      // held back the CSS, scripts and headline on phones.
       return bg.mobile
-        ? [`<link rel="preload" as="image" href="${u(bg.mobile)}" media="(max-width: 767px)" fetchpriority="high" />`,
-           `<link rel="preload" as="image" href="${u(bg.src)}" media="(min-width: 768px)" fetchpriority="high" />`]
-        : [`<link rel="preload" as="image" href="${u(bg.src)}" fetchpriority="high" />`];
+        ? [`<link rel="preload" as="image" href="${u(bg.mobile)}" media="(max-width: 767px)" />`,
+           `<link rel="preload" as="image" href="${u(bg.src)}" media="(min-width: 768px)" />`]
+        : [`<link rel="preload" as="image" href="${u(bg.src)}" />`];
     })(),
     `<link rel="preload" as="image" href="${u(photo)}" imagesrcset="${sized(720)} 720w, ${sized(960)} 960w, ${u(photo)} 1360w" imagesizes="(min-width: 1024px) min(38vw, 30rem), min(calc(100vw - 75px), 450px)" fetchpriority="high" />`,
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:ital,wght@1,500..700&family=Libre+Franklin:wght@400;600;700&display=swap" data-xmas-fonts />',
+    '<link rel="stylesheet" href="/assets/fonts/xmas.css" data-xmas-fonts />',
   ].filter(Boolean).join('\n');
   body = swap(body, '<link rel="stylesheet" href="/assets/voucher.css" />', `${early}\n<link rel="stylesheet" href="/assets/voucher.css" />\n<link rel="stylesheet" href="/assets/gift-page.css" />`);
   body = swap(body, '<script src="/assets/tour.js"></script>', '<script src="/assets/gift-page.js"></script>\n<script src="/assets/tour.js"></script>');

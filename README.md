@@ -25,6 +25,16 @@ Open `http://localhost:3000`. No build step — edit `index.html`, `content.js`,
 
 **Before going live, set `devMode: false` in `content.js`** and make sure `appsScriptUrl` points at a real deployment.
 
+## Mobile load speed (Dec 2026): keep these in place
+
+Measured with Lighthouse mobile (the PageSpeed Insights setup): homepage LCP ~7.6 s → ~2.1 s, tour pages ~7.5 s → ~2.8–3.1 s. What does it, and what would undo it:
+
+- **Analytics load late.** GTM and the GA4 tag start 1.5 s after window load (or at the first tap/scroll), from the inline loader in `index.html` / `tury/gerlachovsky-stit.html`. The dataLayer queue still starts at once, so no events are lost. Don't paste Google's standard snippet back in. `thank-you.html` keeps the standard snippet on purpose (its page view is the lead conversion).
+- **The homepage hero shows without JavaScript.** `.hero-intro` replaces the scroll reveal on the hero copy (an opacity fade there held LCP back). `scripts/build-site.mjs` writes every `data-content` string into the deployed HTML, so the first paint already carries the right copy and language.
+- **No hero jump.** `build-site.mjs` reserves room for the Christmas ticket and the Google rating chip in the hero (`.is-reserved`); heights in `voucher.css` / `trust.css`. If you restyle either, update the min-height.
+- **Fonts are self-hosted** in `assets/fonts/`, trimmed to the weights used and to Latin + Latin Extended-A (SK/PL/CZ/HU/DE). A new weight or family must be added there; a Google Fonts `<link>` would bring back two extra connections.
+- **Tour heroes on phones** use a portrait crop `brand_assets/<photo>-mobile.webp` (3:4 centre crop of the tour photo). A new tour needs one, or `build-tour-pages.mjs` stops with the `cwebp` command to make it.
+
 ## Screenshots
 
 ```bash

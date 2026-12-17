@@ -47,8 +47,8 @@
 # Security headers. HTTP→HTTPS is handled by Netlify's "Force HTTPS" toggle,
 # not by a redirect rule here.
 #
-# No Content-Security-Policy on purpose: the page loads the Tailwind play CDN
-# (which evaluates styles in-browser), Google Fonts, Wistia and placehold.co.
+# No Content-Security-Policy on purpose: the page loads GTM/gtag, Wistia and
+# placehold.co (fonts are self-hosted since Dec 2026, Tailwind is precompiled).
 # A strict policy would break rendering. Introduce it later as
 # Content-Security-Policy-Report-Only first.
 # --------------------------------------------------------------------------
