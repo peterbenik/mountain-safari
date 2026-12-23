@@ -590,8 +590,8 @@ window.MS_CONTENT = {
     // Christmas delivery promise — the pill disappears after this moment.
     // The part up to the date is set bold; the countdown counts calendar days to `until`.
     deadline: {
-      until: "2026-12-22T23:59:00+01:00",
-      label: "Objednajte do 22. 12. a poukaz máte pod stromčekom",
+      until: "2026-12-24T23:59:00+01:00",
+      label: "Objednajte do 24. 12. a poukaz máte pod stromčekom",
       countdown: { one: "Zostáva 1 deň", few: "Zostávajú {n} dni", many: "Zostáva {n} dní", last: "Posledný deň" },
     },
     hero: {

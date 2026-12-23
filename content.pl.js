@@ -568,8 +568,8 @@ window.MS_CONTENT = {
     },
     ctaLabel: "Chcę podarować przeżycie",
     deadline: {
-      until: "2026-12-22T23:59:00+01:00",
-      label: "Zamów do 22.12., a bon będzie pod choinką",
+      until: "2026-12-24T23:59:00+01:00",
+      label: "Zamów do 24.12., a bon będzie pod choinką",
       countdown: { one: "Został 1 dzień", few: "Zostały {n} dni", many: "Zostało {n} dni", last: "Ostatni dzień" },
     },
     hero: {
