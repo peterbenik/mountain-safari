@@ -749,6 +749,7 @@ window.MS_CONTENT = {
       { label: "Nastavenia cookies", consent: true },
     ],
     copyrightName: "Mountain Safari",
+    creditLabel: "Web a funnel vytvoril",
   },
 
   /* ===== LEGAL — GDPR privacy notice + Slovak imprint (zákon č. 22/2004 Z. z.

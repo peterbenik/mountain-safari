@@ -218,6 +218,12 @@ button.price-card { width: 100%; text-align: left; cursor: pointer; }
     --fab-lift: calc(1.5rem - var(--mobile-cta-h, 5rem) - 0.75rem);
     transition-delay: 0ms;
   }
+  /* Keep the footer's last row (copyright, agency credit) scrollable clear of
+     the bar instead of ending underneath it. The bar is always up by the time
+     the footer is in view, so toggling this never shifts visible content. */
+  body.has-mobile-cta > footer {
+    padding-bottom: calc(var(--mobile-cta-h, 5rem) + 2.5rem);
+  }
 }
 
 /* ===== SEASON TOGGLE (reuses .season-pill visuals from theme.css) ===== */

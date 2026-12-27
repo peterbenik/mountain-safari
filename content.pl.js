@@ -721,6 +721,7 @@ window.MS_CONTENT = {
       { label: "Ustawienia plików cookie", consent: true },
     ],
     copyrightName: "Mountain Safari",
+    creditLabel: "Strona i lejek sprzedażowy:",
   },
 
   /* ===== LEGAL — mirrors content.js. DRAFT TRANSLATION, needs native review
